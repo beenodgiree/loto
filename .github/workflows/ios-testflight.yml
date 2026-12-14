@@ -50,7 +50,8 @@ concurrency:
 
 jobs:
   upload:
-    runs-on: macos-latest
+    # Xcode 27 image (iOS 27 SDK): Apple requires it for uploads from April 2027 (ITMS-90725).
+    runs-on: xcode-27
     timeout-minutes: 60
     env:
       BUNDLE_ID: com.aloracore.lotointelligence
@@ -172,10 +173,13 @@ jobs:
           CI=1 npx expo prebuild --platform ios --clean
           grep -E "PRODUCT_BUNDLE_IDENTIFIER|MARKETING_VERSION|CURRENT_PROJECT_VERSION" ios/*.xcodeproj/project.pbxproj | sort -u
 
-      - uses: maxim-lobanov/setup-xcode@v1
+      - name: Check Xcode and iOS SDK
         if: ${{ !inputs.register_only }}
-        with:
-          xcode-version: latest-stable
+        run: |
+          xcodebuild -version
+          SDK="$(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "iOS SDK $SDK"
+          [ "${SDK%%.*}" -ge 27 ] || { echo "::error::Built with iOS SDK $SDK; Apple requires iOS 27 SDK (Xcode 27) or later."; exit 1; }
 
       # Archive without signing; the export step signs for App Store distribution (as in Alora).
       - name: Archive
