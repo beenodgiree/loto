@@ -17,6 +17,11 @@ name: iOS — upload to TestFlight
 # the bundle ID at Apple so it can be picked in that form.
 
 on:
+  # Also starts by itself when a release tag is pushed, e.g. ios-v1.0.0-3
+  # (version 1.0.0; the build number is the run number).
+  push:
+    tags:
+      - "ios-v*"
   workflow_dispatch:
     inputs:
       version:
@@ -49,6 +54,7 @@ jobs:
     env:
       BUNDLE_ID: com.aloracore.lotointelligence
       VERSION: ${{ inputs.version }}
+      TAG_NAME: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
       BUILD_NUMBER_INPUT: ${{ inputs.build_number }}
     steps:
       - uses: actions/checkout@v4
@@ -62,6 +68,11 @@ jobs:
         run: |
           BUILD_NUMBER="${BUILD_NUMBER_INPUT:-$GITHUB_RUN_NUMBER}"
           echo "BUILD_NUMBER=$BUILD_NUMBER" >> "$GITHUB_ENV"
+          if [ -z "$VERSION" ] && [ -n "$TAG_NAME" ]; then
+            VERSION="$(echo "$TAG_NAME" | sed -E 's/^ios-v([0-9]+(\.[0-9]+){0,2}).*$/\1/')"
+          fi
+          if [ -z "$VERSION" ]; then VERSION="$(node -p "require('./app.json').expo.version")"; fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           missing=0
           for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
             if [ -z "${!name}" ]; then echo "::error::Missing secret $name — see the setup notes at the top of this workflow."; missing=1; fi
