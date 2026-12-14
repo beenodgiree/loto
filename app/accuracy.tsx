@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
-import { Card, Chip, H2, Histogram, Meta, P, Row, Screen, Tag } from '../src/components/ui';
+import { ScrollView } from 'react-native';
+import { Card, Chip, Freshness, H2, Histogram, Meta, P, Row, Screen, Tag } from '../src/components/ui';
+import { groupLabel, statusLabel } from '../src/labels';
 import { FAIR_MEAN, useData } from '../src/data/store';
 import type { MethodRecord } from '../src/data/types';
 import { useLang } from '../src/i18n';
@@ -22,7 +24,7 @@ function MethodCard({ m }: { m: MethodRecord }) {
     <Card>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
         <Text style={{ color: C.text, fontWeight: '700', flex: 1 }}>{lang === 'ja' ? m.nameJa || m.name : m.name}</Text>
-        <Tag kind={m.status === 'Rejected' ? 'warn' : 'info'}>{m.status.toUpperCase()}</Tag>
+        <Tag kind={m.status === 'Rejected' ? 'warn' : 'info'}>{statusLabel(m.status, lang).toUpperCase()}</Tag>
       </View>
       <Meta>{t(`Draws ${m.first}–${m.last} · ${m.draws} lines`, `第${m.first}〜${m.last}回 · ${m.draws}本`)}</Meta>
       <Row label={t('Average main matches', '平均一致数')} value={`${m.mean.toFixed(3)} (${above ? '+' : ''}${(m.mean - FAIR_MEAN).toFixed(3)} ${t('vs random', '対ランダム')})`} />
@@ -45,6 +47,7 @@ export default function Accuracy() {
     <Screen title={t('Historical accuracy', '過去の精度')}
       intro={t('How every method has actually performed, including the ones that failed. Random selection is the yardstick.',
         '失敗した方法も含め、すべての方法の実際の成績です。基準はランダムな選び方です。')}>
+      <Freshness />
       <Card accent="green">
         <Text style={{ color: C.text, fontSize: 22, fontWeight: '800' }}>
           {t(`${exact} exact 7/7 matches`, `7/7の完全一致：${exact}回`)}
@@ -71,9 +74,9 @@ export default function Accuracy() {
         {t('Each method predicted earlier draws using only results available before them. Replays reuse known history, so they are weaker evidence than the live record.',
           '各方法が、その時点までの結果だけを使って過去の回を予測しました。既知の履歴を使うため、ライブ記録より弱い証拠です。')}
       </P>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {groups.map((g) => <Chip key={g} label={g} on={g === group} onPress={() => setGroup(g)} />)}
-      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        {groups.map((g) => <Chip key={g} label={groupLabel(g, lang)} on={g === group} onPress={() => setGroup(g)} />)}
+      </ScrollView>
       {data.replay.filter((m) => m.group === group).map((m) => <MethodCard key={m.group + m.name} m={m} />)}
 
       <H2>{t('Tests of new ideas', '新しい仮説の検証')}</H2>
@@ -83,7 +86,7 @@ export default function Accuracy() {
         <Card key={s.id}>
           <Text style={{ color: C.text, fontWeight: '700' }}>{STUDY[s.id] ? t(...STUDY[s.id]) : s.methods[0]?.group ?? s.id}</Text>
           {s.methods.map((m) => (
-            <Row key={m.name} label={`${m.name} (${m.status})`} value={`${m.mean.toFixed(3)} · ${m.draws}`} />
+            <Row key={m.name} label={`${lang === 'ja' ? m.nameJa || m.name : m.name} (${statusLabel(m.status, lang)})`} value={`${m.mean.toFixed(3)} · ${m.draws}`} />
           ))}
         </Card>
       ))}

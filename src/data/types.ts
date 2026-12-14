@@ -37,7 +37,8 @@ export type Snapshot = {
   publishedAt: string;
   draws: Draw[];
   latestPrizes: (number | null)[] | null;
-  next: { draw: number; cutoff: string; predictions: Prediction[] };
+  /** cutoff is null when the research system has not yet registered the next draw. */
+  next: { draw: number; cutoff: string | null; predictions: Prediction[] };
   latestScores: Score[];
   prospective: MethodRecord[];
   replay: MethodRecord[];
@@ -46,7 +47,11 @@ export type Snapshot = {
     model: string;
     stages: number[];
     fairStages: Record<string, number>;
-    draws: [number, number, number[], number[]][]; // [draw, trained through, lab order, fair order]
-    upcoming: { draw: number; date: string; through: number; order: number[] };
+    /** [draw, trained through, lab order, random-control order ([] when not recorded)] */
+    draws: [number, number, number[], number[]][];
+    /** null until the research system ranks the next draw. */
+    upcoming: { draw: number; date?: string; through: number; order: number[] } | null;
   };
+  /** Draws added by the cloud after both public sources agreed. */
+  cloudResults?: { draw: number; checkedAt: string; sources: string[] }[];
 };

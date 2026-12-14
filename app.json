@@ -7,7 +7,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.aloracore.lotointelligence",
       "config": {
         "usesNonExemptEncryption": false
@@ -79,7 +79,7 @@
       "backgroundColor": "#0a1423"
     },
     "extra": {
-      "dataUrl": ""
+      "dataUrl": "https://obaqdkcrpvrtejxrstxq.supabase.co/storage/v1/object/public/loto-public/loto7/snapshot.json"
     }
   }
 }

@@ -1,6 +1,8 @@
-import { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { ReactNode, useState } from 'react';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useData } from '../data/store';
+import { useLang } from '../i18n';
 import { C, mono } from '../theme';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -17,9 +19,20 @@ export type BallKind = 'official' | 'bonus' | 'predicted' | 'predictedHit' | 'ex
 
 export function Ball({ n, kind, size = 38 }: { n: number; kind: BallKind; size?: number }) {
   const s = ballStyles[kind];
+  const { t } = useLang();
+  const spoken: Record<BallKind, string> = {
+    official: t(`winning number ${n}`, `当せん番号 ${n}`),
+    bonus: t(`bonus number ${n}`, `ボーナス数字 ${n}`),
+    predicted: t(`predicted ${n}, not drawn`, `予測 ${n}、外れ`),
+    predictedHit: t(`predicted ${n}, drawn`, `予測 ${n}、的中`),
+    excluded: t(`left out ${n}`, `除外 ${n}`),
+    excludedWrong: t(`left out ${n}, but it was drawn`, `除外 ${n}、ただし当せん番号`),
+    plain: String(n),
+  };
   return (
     <View
-      accessibilityLabel={String(n)}
+      accessible
+      accessibilityLabel={spoken[kind]}
       style={[styles.ball, { width: size, height: size, borderRadius: size / 2 }, s.box]}
     >
       <Text style={[styles.ballText, { fontSize: size * 0.4 }, s.text]}>{pad(n)}</Text>
@@ -37,9 +50,9 @@ const ballStyles: Record<BallKind, { box: ViewStyle; text: object }> = {
   plain: { box: { borderColor: C.border, backgroundColor: C.panel }, text: { color: C.text } },
 };
 
-export function Balls({ items, kind, size }: { items: number[]; kind: BallKind | ((n: number) => BallKind); size?: number }) {
+export function Balls({ items, kind, size, gap }: { items: number[]; kind: BallKind | ((n: number) => BallKind); size?: number; gap?: number }) {
   return (
-    <View style={styles.balls}>
+    <View style={[styles.balls, gap != null && { gap }]}>
       {items.map((n) => (
         <Ball key={n} n={n} kind={typeof kind === 'function' ? kind(n) : kind} size={size} />
       ))}
@@ -72,14 +85,58 @@ export function Card({ children, accent, style }: { children: ReactNode; accent?
 }
 
 export function Screen({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
+  const { refresh, status } = useData();
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        refreshControl={<RefreshControl refreshing={status === 'checking'} onRefresh={() => refresh(true)} tintColor={C.green} colors={[C.green]} />}
+      >
         <Text style={styles.h1} accessibilityRole="header">{title}</Text>
         {intro ? <Text style={styles.intro}>{intro}</Text> : null}
         {children}
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+/** "Updated …" line: when the data was published and when the app last checked. */
+export function Freshness() {
+  const { data, status, checkedAt } = useData();
+  const { t } = useLang();
+  const ago = (iso: string | null) => {
+    if (!iso) return '';
+    const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+    if (m < 1) return t('just now', 'たった今');
+    if (m < 60) return t(`${m} min ago`, `${m}分前`);
+    const h = Math.round(m / 60);
+    if (h < 48) return t(`${h} h ago`, `${h}時間前`);
+    return t(`${Math.round(h / 24)} days ago`, `${Math.round(h / 24)}日前`);
+  };
+  const state =
+    status === 'checking' ? t('Checking for new results…', '新しい結果を確認中…')
+      : status === 'offline' ? t('Offline · showing saved data', 'オフライン · 保存済みのデータ')
+        : status === 'rejected' ? t('An update failed its checks and was ignored', '更新データがチェックに失敗したため使用していません')
+          : checkedAt ? t(`Checked ${ago(checkedAt)} · pull down to refresh`, `${ago(checkedAt)}に確認 · 下に引いて更新`) : '';
+  return (
+    <Text style={styles.meta} accessibilityLiveRegion="polite">
+      {t(`Data updated ${ago(data.publishedAt)}`, `データ更新 ${ago(data.publishedAt)}`)}{state ? ` · ${state}` : ''}
+    </Text>
+  );
+}
+
+/** Shows the first `initial` children, then a button for the rest. */
+export function More({ items, initial, render, moreLabel }: { items: unknown[]; initial: number; render: (item: any, i: number) => ReactNode; moreLabel: (rest: number) => string }) {
+  const [open, setOpen] = useState(false);
+  const { t } = useLang();
+  const shown = open ? items : items.slice(0, initial);
+  return (
+    <>
+      {shown.map(render)}
+      {items.length > initial ? (
+        <Button label={open ? t('Show less', '閉じる') : moreLabel(items.length - initial)} onPress={() => setOpen(!open)} />
+      ) : null}
+    </>
   );
 }
 
@@ -108,9 +165,9 @@ export function Chip({ label, on, onPress }: { label: string; on: boolean; onPre
   );
 }
 
-export function Button({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
+export function Button({ label, onPress, disabled, a11y }: { label: string; onPress: () => void; disabled?: boolean; a11y?: string }) {
   return (
-    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button"
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={a11y ?? label} hitSlop={6}
       style={({ pressed }) => [styles.button, (pressed || disabled) && { opacity: 0.6 }]}>
       <Text style={styles.buttonText}>{label}</Text>
     </Pressable>

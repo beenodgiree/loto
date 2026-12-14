@@ -5,7 +5,7 @@ import { jst, useLang } from '../src/i18n';
 import { C } from '../src/theme';
 
 export default function About() {
-  const { data, status, refresh } = useData();
+  const { data, status, checkedAt, refresh } = useData();
   const { t, lang, setLang } = useLang();
   const last = data.draws[data.draws.length - 1];
   const statusText: Record<string, string> = {
@@ -29,11 +29,14 @@ export default function About() {
       <H2>{t('Data', 'データ')}</H2>
       <Card>
         <Row label={t('Verified results through', '検証済みの結果')} value={`#${last[0]} · ${last[1]}`} />
-        <Row label={t('Data published', 'データ作成日時')} value={jst(data.publishedAt)} />
+        <Row label={t('Data updated', 'データ更新')} value={jst(data.publishedAt)} />
+        <Row label={t('Last checked', '最終確認')} value={checkedAt ? jst(checkedAt) : '–'} />
         <Row label={t('Next draw', '次回')} value={`#${data.next.draw}`} />
         {statusText[status] ? <P muted>{statusText[status]}</P> : null}
-        {DATA_URL ? <Button label={t('Check for updates', '更新を確認')} onPress={refresh} disabled={status === 'checking'} /> : null}
+        {DATA_URL ? <Button label={t('Check for updates', '更新を確認')} onPress={() => refresh(true)} disabled={status === 'checking'} /> : null}
       </Card>
+      <P muted>{t('New results are added automatically: a server checks two public result sources every 30 minutes on draw days and adds a draw only when both agree. Experimental lines and Reverse Lab rankings come only from the research system and are never changed after they are locked.',
+        '新しい結果は自動で追加されます。抽せん日にはサーバーが30分ごとに2つの公開情報源を確認し、両方が一致した場合のみ追加します。実験的な予測と逆予測ラボの順位は研究システムからのみ届き、登録後に変更されることはありません。')}</P>
 
       <H2>{t('What this app is', 'このアプリの目的')}</H2>
       <Card>
