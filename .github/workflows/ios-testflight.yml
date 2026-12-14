@@ -75,9 +75,34 @@ jobs:
       - name: Write App Store Connect key
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        # Accepts the key pasted with or without its BEGIN/END lines, with Windows line endings,
+        # or with its line breaks lost, and rebuilds a clean .p8 file. Never prints the key.
         run: |
-          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
-          chmod 600 "$RUNNER_TEMP/AuthKey.p8"
+          python3 - <<'EOF'
+          import base64, os, re, sys
+          raw = os.environ.get('ASC_KEY_P8', '').replace('﻿', '')
+          has_begin = 'BEGIN PRIVATE KEY' in raw
+          has_end = 'END PRIVATE KEY' in raw
+          body = re.sub(r'-----(BEGIN|END) [A-Z ]*-----', '', raw)
+          body = re.sub(r'[^A-Za-z0-9+/=]', '', body)
+          try:
+              der = base64.b64decode(body, validate=True)
+          except Exception:
+              der = b''
+          print(f'Key check: BEGIN line {"yes" if has_begin else "no"}, END line {"yes" if has_end else "no"}, '
+                f'{len(body)} key characters, {len(der)} bytes decoded.')
+          # An App Store Connect key is a PKCS#8 EC P-256 private key: about 138 bytes, starting 0x30.
+          if not der or der[0] != 0x30 or not 100 <= len(der) <= 200:
+              print('::error::ASC_KEY_P8 does not look like an AuthKey .p8 file. Open the .p8 file in Notepad, '
+                    'copy everything (Ctrl+A, Ctrl+C) and paste it again as the ASC_KEY_P8 secret.')
+              sys.exit(1)
+          lines = [body[i:i + 64] for i in range(0, len(body), 64)]
+          pem = '-----BEGIN PRIVATE KEY-----\n' + '\n'.join(lines) + '\n-----END PRIVATE KEY-----\n'
+          path = os.path.join(os.environ['RUNNER_TEMP'], 'AuthKey.p8')
+          with open(path, 'w') as f:
+              f.write(pem)
+          os.chmod(path, 0o600)
+          EOF
 
       # Creates the App ID at Apple if it does not exist yet (no capabilities). Safe to repeat.
       - name: Register bundle ID
