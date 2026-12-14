@@ -1,0 +1,249 @@
+name: iOS — upload to TestFlight
+
+# Builds the Expo app on a GitHub Mac and uploads it to App Store Connect (TestFlight).
+# Same method and same secrets as the Alora/Kitti workflow.
+# Run it from GitHub: Actions → "iOS — upload to TestFlight" → Run workflow.
+#
+# One-time setup (Settings → Secrets and variables → Actions → New repository secret):
+#     ASC_KEY_ID       App Store Connect API key ID   (same value as in the alora repository)
+#     ASC_ISSUER_ID    Issuer ID
+#     ASC_KEY_P8       Full text of the AuthKey_XXXX.p8 file
+#     APPLE_TEAM_ID    10-character Team ID
+# The API key needs the Admin role so Apple can register the bundle ID and create the
+# distribution certificate and provisioning profile automatically.
+#
+# Before the first upload, the app must exist in App Store Connect (My Apps → + → New App,
+# bundle ID com.aloracore.lotointelligence). Run once with "register_only" ticked to create
+# the bundle ID at Apple so it can be picked in that form.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version shown on the App Store, e.g. 1.0.0"
+        required: true
+        default: "1.0.0"
+      build_number:
+        description: "Build number (leave empty to use the run number). Must be higher than any build uploaded for this version."
+        required: false
+      register_only:
+        description: "Only register the bundle ID at Apple (first time, before creating the app in App Store Connect)."
+        type: boolean
+        default: false
+      check_only:
+        description: "Only build and sign, do not upload."
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      BUNDLE_ID: com.aloracore.lotointelligence
+      VERSION: ${{ inputs.version }}
+      BUILD_NUMBER_INPUT: ${{ inputs.build_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check setup
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          BUILD_NUMBER="${BUILD_NUMBER_INPUT:-$GITHUB_RUN_NUMBER}"
+          echo "BUILD_NUMBER=$BUILD_NUMBER" >> "$GITHUB_ENV"
+          missing=0
+          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
+            if [ -z "${!name}" ]; then echo "::error::Missing secret $name — see the setup notes at the top of this workflow."; missing=1; fi
+          done
+          [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]] || { echo "::error::Version must look like 1.0.0"; missing=1; }
+          [[ "$BUILD_NUMBER" =~ ^[0-9]+$ ]] || { echo "::error::Build number must be a whole number"; missing=1; }
+          grep -q "\"bundleIdentifier\": \"$BUNDLE_ID\"" app.json || { echo "::error::app.json bundleIdentifier is not $BUNDLE_ID."; missing=1; }
+          echo "Building $BUNDLE_ID version $VERSION ($BUILD_NUMBER)"
+          exit $missing
+
+      - name: Write App Store Connect key
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
+          chmod 600 "$RUNNER_TEMP/AuthKey.p8"
+
+      # Creates the App ID at Apple if it does not exist yet (no capabilities). Safe to repeat.
+      - name: Register bundle ID
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          python3 -m pip install --quiet --break-system-packages "pyjwt[crypto]" 2>/dev/null || python3 -m pip install --quiet "pyjwt[crypto]"
+          python3 - <<'EOF'
+          import json, os, time, urllib.request, urllib.error, jwt
+          key = open(os.path.join(os.environ['RUNNER_TEMP'], 'AuthKey.p8')).read()
+          now = int(time.time())
+          token = jwt.encode({'iss': os.environ['ASC_ISSUER_ID'], 'iat': now, 'exp': now + 600, 'aud': 'appstoreconnect-v1'},
+                             key, algorithm='ES256', headers={'kid': os.environ['ASC_KEY_ID'], 'typ': 'JWT'})
+          bid = os.environ['BUNDLE_ID']
+          def call(method, path, body=None):
+              req = urllib.request.Request('https://api.appstoreconnect.apple.com' + path, method=method,
+                                           data=json.dumps(body).encode() if body else None,
+                                           headers={'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json'})
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  return json.load(r)
+          found = call('GET', f'/v1/bundleIds?filter[identifier]={bid}&limit=5')['data']
+          if any(b['attributes']['identifier'] == bid for b in found):
+              print(f'Bundle ID {bid} is already registered.')
+          else:
+              call('POST', '/v1/bundleIds', {'data': {'type': 'bundleIds', 'attributes': {
+                  'identifier': bid, 'name': 'Loto Intelligence', 'platform': 'IOS'}}})
+              print(f'Registered bundle ID {bid}.')
+          apps = call('GET', f'/v1/apps?filter[bundleId]={bid}')['data']
+          if apps:
+              print(f"App Store Connect app found: {apps[0]['attributes']['name']} (Apple ID {apps[0]['id']}).")
+          else:
+              print(f'::warning::No app in App Store Connect uses {bid} yet. Create it (My Apps → + → New App) before uploading.')
+          EOF
+
+      - name: Stop here (register only)
+        if: ${{ inputs.register_only }}
+        run: |
+          echo "### Bundle ID $BUNDLE_ID is registered" >> "$GITHUB_STEP_SUMMARY"
+          echo "Next: App Store Connect → My Apps → + → New App, pick this bundle ID, then run this workflow again without 'register only'." >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/setup-node@v4
+        if: ${{ !inputs.register_only }}
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Generate the iOS project
+        if: ${{ !inputs.register_only }}
+        run: |
+          npm ci
+          npm run typecheck
+          node -e "const f='app.json',j=require('./'+f);j.expo.version=process.env.VERSION;j.expo.ios.buildNumber=process.env.BUILD_NUMBER;require('fs').writeFileSync(f,JSON.stringify(j,null,2))"
+          CI=1 npx expo prebuild --platform ios --clean
+          grep -E "PRODUCT_BUNDLE_IDENTIFIER|MARKETING_VERSION|CURRENT_PROJECT_VERSION" ios/*.xcodeproj/project.pbxproj | sort -u
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        if: ${{ !inputs.register_only }}
+        with:
+          xcode-version: latest-stable
+
+      # Archive without signing; the export step signs for App Store distribution (as in Alora).
+      - name: Archive
+        if: ${{ !inputs.register_only }}
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -workspace ios/LotoIntelligence.xcworkspace \
+            -scheme LotoIntelligence \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            | tee "$RUNNER_TEMP/archive.log" | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" || true
+          test -d "$RUNNER_TEMP/App.xcarchive" || { echo "::error::Archive failed — download the build-logs artifact for details."; exit 1; }
+
+      - name: Sign and check the app
+        if: ${{ !inputs.register_only }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -o pipefail
+          cat > "$RUNNER_TEMP/CheckOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>export</string>
+            <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          EOF
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/CheckOptions.plist" \
+            -exportPath "$RUNNER_TEMP/check" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            | tee "$RUNNER_TEMP/check.log" | grep -E "error|EXPORT (SUCCEEDED|FAILED)" || true
+          IPA="$(find "$RUNNER_TEMP/check" -name '*.ipa' | head -n 1)"
+          test -n "$IPA" || { echo "::error::The app could not be signed — $(grep -m 3 -i 'error' "$RUNNER_TEMP/check.log" | tr '\n' ' ' | cut -c1-600)"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/ipa" && unzip -q -o "$IPA" -d "$RUNNER_TEMP/ipa"
+          SIGNED="$(find "$RUNNER_TEMP/ipa/Payload" -maxdepth 1 -name '*.app' | head -n 1)"
+          SIGNED_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$SIGNED/Info.plist")"
+          echo "Signed app bundle ID: $SIGNED_ID"
+          [ "$SIGNED_ID" = "$BUNDLE_ID" ] || { echo "::error::Signed bundle ID is $SIGNED_ID, not $BUNDLE_ID. Nothing was uploaded."; exit 1; }
+          test -f "$SIGNED/PrivacyInfo.xcprivacy" || { echo "::error::The app has no privacy manifest. Nothing was uploaded."; exit 1; }
+          rm -rf "$RUNNER_TEMP/ipa" "$RUNNER_TEMP/check"
+
+      - name: Upload to App Store Connect
+        if: ${{ !inputs.register_only && !inputs.check_only }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -o pipefail
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>uploadSymbols</key><true/>
+          </dict>
+          </plist>
+          EOF
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            | tee "$RUNNER_TEMP/export.log"
+          echo "### Uploaded $BUNDLE_ID $VERSION ($BUILD_NUMBER)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Apple processes the build for 10–30 minutes; it then appears in App Store Connect → TestFlight." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: |
+            ${{ runner.temp }}/archive.log
+            ${{ runner.temp }}/check.log
+            ${{ runner.temp }}/export.log
+          if-no-files-found: ignore
+
+      - name: Remove key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8"
