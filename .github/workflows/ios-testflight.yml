@@ -17,11 +17,12 @@ name: iOS — upload to TestFlight
 # the bundle ID at Apple so it can be picked in that form.
 
 on:
-  # Also starts by itself when a release tag is pushed, e.g. ios-v1.0.0-3
-  # (version 1.0.0; the build number is the run number).
+  # Also starts by itself when release/ios.json changes on main (or an ios-v* tag is pushed).
+  # The version comes from that file; the build number is the run number.
   push:
-    tags:
-      - "ios-v*"
+    branches: [main]
+    paths: ["release/ios.json"]
+    tags: ["ios-v*"]
   workflow_dispatch:
     inputs:
       version:
@@ -71,6 +72,7 @@ jobs:
           if [ -z "$VERSION" ] && [ -n "$TAG_NAME" ]; then
             VERSION="$(echo "$TAG_NAME" | sed -E 's/^ios-v([0-9]+(\.[0-9]+){0,2}).*$/\1/')"
           fi
+          if [ -z "$VERSION" ] && [ -f release/ios.json ]; then VERSION="$(node -p "require('./release/ios.json').version")"; fi
           if [ -z "$VERSION" ]; then VERSION="$(node -p "require('./app.json').expo.version")"; fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           missing=0
