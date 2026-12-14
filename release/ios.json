@@ -1,5 +1,5 @@
 {
   "version": "1.0.0",
   "note": "Change this file on main to build and upload a new iPhone version to TestFlight.",
-  "request": "2026-12-15 auto-updating data + UI/UX pass"
+  "request": "2026-12-15 retry (GitHub had no free Mac for the first attempt)"
 }
