@@ -6,7 +6,7 @@ Expo (SDK 58) app showing LOTO 7 official results, experimental predictions, the
 - The app only **reads** data. It never creates, edits or re-scores a prediction. The Windows research system stays the only source of results and locked forecasts.
 - Official results: solid mint balls + "OFFICIAL RESULT". Predictions: dashed amber balls + "EXPERIMENTAL · NOT A WINNING NUMBER". Reverse Lab exclusions: struck-through dashed balls + "SIMULATED".
 - A downloaded update is refused if it changes a past result, removes or edits a locked line for the same upcoming draw, or is older than what the phone already has (`src/data/store.tsx`).
-- No ticket sales, payments, accounts, tracking or personal data.
+- No ticket sales, payments or accounts. One Google AdMob banner per screen (labelled "AD"); Apple's tracking prompt decides personalised vs non-personalised ads. IDs in `src/ads/config.ts`.
 
 ## Run it on your iPhone (free)
 1. `npm install`

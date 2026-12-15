@@ -171,6 +171,11 @@ jobs:
           npm run typecheck
           node -e "const f='app.json',j=require('./'+f);j.expo.version=process.env.VERSION;j.expo.ios.buildNumber=process.env.BUILD_NUMBER;require('fs').writeFileSync(f,JSON.stringify(j,null,2))"
           CI=1 npx expo prebuild --platform ios --clean
+          PLIST=ios/LotoIntelligence/Info.plist
+          GAD="$(/usr/libexec/PlistBuddy -c 'Print :GADApplicationIdentifier' "$PLIST")"
+          [ "$GAD" = "ca-app-pub-8940782895150595~1025115398" ] || { echo "::error::Info.plist has AdMob App ID '$GAD', not Loto's."; exit 1; }
+          /usr/libexec/PlistBuddy -c 'Print :NSUserTrackingUsageDescription' "$PLIST" >/dev/null || { echo "::error::Tracking prompt text missing."; exit 1; }
+          /usr/libexec/PlistBuddy -c 'Print :SKAdNetworkItems:0' "$PLIST" >/dev/null || { echo "::error::SKAdNetwork list missing."; exit 1; }
           grep -E "PRODUCT_BUNDLE_IDENTIFIER|MARKETING_VERSION|CURRENT_PROJECT_VERSION" ios/*.xcodeproj/project.pbxproj | sort -u
 
       - name: Check Xcode and iOS SDK

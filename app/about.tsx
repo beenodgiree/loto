@@ -44,7 +44,11 @@ export default function About() {
           'Loto Intelligenceは、ロト7の各回の前に統計的な方法が選んだ数字を記録し、公式結果と正直に比較する研究プロジェクトです。')}</P>
         <P>{t('Lottery draws are designed to be random. After hundreds of tests, no method has shown a reliable advantage over random selection. Predictions are shown for research and entertainment only, and are never changed after their cutoff.',
           '宝くじの抽せんはランダムになるよう設計されています。数百の検証を行いましたが、ランダムな選び方より確実に優れた方法は見つかっていません。予測は研究と娯楽のためだけに表示し、締め切り後に変更することはありません。')}</P>
-        <P>{t('This app does not sell tickets, take payments, or collect personal data.', 'このアプリは宝くじの販売、支払いの受け付け、個人情報の収集を行いません。')}</P>
+        <P>{t('This app does not sell tickets, take payments, or ask for any personal information. It shows ads from Google AdMob; you can choose whether Google may use tracking to make them more relevant (Settings › Privacy & Security › Tracking).',
+          'このアプリは宝くじの販売や支払いの受け付けを行わず、個人情報の入力も求めません。Google AdMobの広告を表示します。広告の関連性を高めるトラッキングを許可するかどうかは選べます（設定 › プライバシーとセキュリティ › トラッキング）。')}</P>
+        <Text style={{ color: C.green }} accessibilityRole="link" onPress={() => Linking.openURL('https://beenodgiree.github.io/loto/privacy.html')}>
+          {t('Privacy Policy', 'プライバシーポリシー')}
+        </Text>
       </Card>
 
       <H2>{t('Play responsibly', '節度を持って')}</H2>

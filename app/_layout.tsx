@@ -1,7 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router/js-tabs';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { startAds } from '../src/ads/ads';
 import { DataProvider } from '../src/data/store';
 import { LangProvider, useLang } from '../src/i18n';
 import { C } from '../src/theme';
@@ -35,6 +37,11 @@ function AppTabs() {
 }
 
 export default function RootLayout() {
+  // Ask Apple's tracking question and start ads shortly after the first screen is visible.
+  useEffect(() => {
+    const timer = setTimeout(() => { startAds(); }, 1200);
+    return () => clearTimeout(timer);
+  }, []);
   return (
     <SafeAreaProvider>
       <LangProvider>

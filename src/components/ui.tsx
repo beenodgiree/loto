@@ -1,6 +1,7 @@
 import { ReactNode, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AdBanner } from '../ads/AdBanner';
 import { useData } from '../data/store';
 import { useLang } from '../i18n';
 import { C, mono } from '../theme';
@@ -96,6 +97,7 @@ export function Screen({ title, intro, children }: { title: string; intro?: stri
         {intro ? <Text style={styles.intro}>{intro}</Text> : null}
         {children}
       </ScrollView>
+      <AdBanner />
     </SafeAreaView>
   );
 }

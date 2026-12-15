@@ -1,5 +1,5 @@
 {
   "version": "1.0.0",
   "note": "Change this file on main to build and upload a new iPhone version to TestFlight.",
-  "request": "2026-12-15 rebuild with Xcode 27 / iOS 27 SDK (ITMS-90725)"
+  "request": "2026-12-15 Google AdMob banner + new app icon"
 }

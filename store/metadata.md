@@ -9,7 +9,7 @@ Copyright: 2026 Albeen
 Privacy Policy URL: https://beenodgiree.github.io/loto/privacy.html
 Support URL: https://beenodgiree.github.io/loto/support.html
 Marketing URL: https://beenodgiree.github.io/loto/
-App Privacy: Data Not Collected
+App Privacy: data collected by the Google Mobile Ads SDK (see App Privacy answers); not collected by us
 Age rating: no gambling, no simulated gambling, no contests; no other sensitive content.
 
 ## Promotional text (EN)
@@ -40,7 +40,7 @@ HONEST ACCURACY
 • The full record of every method, including the ones that failed
 • No method has been shown to beat random selection. Every LOTO 7 line has the same 1 in 10,295,472 chance of matching all seven numbers
 
-English and Japanese. No account, no ads, no tracking, and no personal data collected.
+English and Japanese. Free with a small banner ad from Google AdMob. No account and no sign-in; you choose whether ads may be personalised.
 
 Loto Intelligence is for research and entertainment. It does not sell tickets, take payments or guarantee any result, and it is not affiliated with Takarakuji or any lottery operator. Please play responsibly.
 
@@ -66,7 +66,7 @@ Loto Intelligenceは、ロト7の研究アプリです。
 ・失敗した方法も含めたすべての記録
 ・ランダムな選び方より優れた方法は示されていません。1等の確率はどの組み合わせでも10,295,472分の1です
 
-英語・日本語対応。アカウント、広告、トラッキング、個人情報の収集はありません。
+英語・日本語対応。Google AdMobの小さなバナー広告で無料。アカウント登録やログインは不要で、広告のパーソナライズは選択できます。
 
 本アプリは研究と娯楽のためのものです。宝くじの販売、支払いの受け付け、結果の保証は行わず、宝くじの運営元とは関係ありません。節度を持ってお楽しみください。
 
@@ -74,7 +74,7 @@ Loto Intelligenceは、ロト7の研究アプリです。
 ロト7,宝くじ,当せん番号,結果,抽せん,統計,予測,分析,数字,ロト
 
 ## Notes for App Review
-Loto Intelligence is an information and research app about Japan's LOTO 7 lottery. It has no login, no purchases, no ads and no user data.
+Loto Intelligence is an information and research app about Japan's LOTO 7 lottery. It has no login and no purchases. It shows a small banner ad from Google AdMob at the bottom of each screen, labelled "AD"; the App Tracking Transparency prompt appears shortly after launch, and only non-personalised ads are requested if tracking is not allowed.
 
 - It shows official public draw results. A cloud job adds a new draw only when two independent public sources (takarakuji-loto7.jp and kujidata.jp) publish exactly the same numbers.
 - "Experimental predictions" are statistical research records registered before each draw and scored afterwards. They are always labelled as experimental, look different from winning numbers, and every screen states that no method beats random selection (1 in 10,295,472).
