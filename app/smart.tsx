@@ -1,9 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
-import { Balls, Button, Card, Chip, H2, Meta, P, Row, Screen, Tag } from '../src/components/ui';
+import { SavedLines } from '../src/components/SavedLines';
+import { Balls, Button, Card, Chip, H2, Meta, More, P, Row, Screen, Tag } from '../src/components/ui';
 import { useData } from '../src/data/store';
 import { useLang } from '../src/i18n';
+import { sameLines, saveLines, useSaved } from '../src/saved';
 import { averageReturn, BUNDLED_POOL, LEARNED, LINE_COUNTS, LINE_PRICE, LineCount, makeLines, PAID_MORE, POPULARITY, randomChance, TESTED } from '../src/smart';
 import { C, mono } from '../src/theme';
 
@@ -34,6 +36,9 @@ export default function SmartLines() {
   };
 
   const [four, five] = PAID_MORE[made.count];
+  const next = data.next.draw;
+  const closed = !!data.next.cutoff && Date.now() > new Date(data.next.cutoff).getTime();
+  const isSaved = useSaved(data).some((s) => s.draw === next && sameLines(s.lines, made.lines));
   const pool = [data.pool, BUNDLED_POOL].find((p) => p?.draw === data.next.draw);
   const amount = (v: number) => t(v >= 1e9 ? `¥${v / 1e9} billion` : `¥${Math.round(v / 1e6)} million`, `${(v / 1e8).toFixed(v % 1e8 ? 1 : 0)}億円`);
   const meter = [
@@ -66,18 +71,29 @@ export default function SmartLines() {
       </Card>
       <Card>
         <Tag kind="info">{t('NOT A PREDICTION', '予測ではありません')}</Tag>
-        {made.lines.map((line, i) => (
-          <View key={line.join('-')} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Text style={{ color: C.muted, width: 22, fontSize: 12, ...mono }}>{i + 1}</Text>
-            <Balls items={line} kind="plain" size={34} gap={5} />
-          </View>
-        ))}
-        <Button label={t('Make new lines', '新しく作る')} onPress={() => renew(made.count)} />
+        <More key={made.count} items={made.lines} initial={20} moreLabel={(n) => t(`Show ${n} more lines`, `残り${n}口を表示`)}
+          render={(line: number[], i) => (
+            <View key={line.join('-')} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Text style={{ color: C.muted, width: 22, fontSize: 12, ...mono }}>{i + 1}</Text>
+              <Balls items={line} kind="plain" size={34} gap={5} />
+            </View>
+          )} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <Button disabled={isSaved || closed} onPress={() => saveLines(next, made.lines)}
+            label={isSaved ? t(`Saved for draw #${next}`, `第${next}回用に保存済み`) : t(`Save for draw #${next}`, `第${next}回用に保存`)} />
+          <Button label={t('Make new lines', '新しく作る')} onPress={() => renew(made.count)} />
+        </View>
+        {closed && !isSaved ? <Meta>{t(`Draw #${next} is closed. You can save again after its result.`, `第${next}回は締め切りました。結果の反映後に、また保存できます。`)}</Meta> : null}
       </Card>
       <P muted>
-        {t(`Tested on draws ${TESTED[0]}–${TESTED[1]}: sets of ${made.count} made this way paid ${pct(four)} more per 4-match win and ${pct(five)} more per 5-match win than average. They did not win more often because of it.`,
-          `第${TESTED[0]}〜${TESTED[1]}回での検証：この方法の${made.count}口は、当せん1口あたりの金額が平均より4個一致で${pct(four)}、5個一致で${pct(five)}多くなりました。数字の人気によって当たりやすくなるわけではありません。`)}
+        {four < 0.01
+          ? t(`Tested on draws ${TESTED[0]}–${TESTED[1]}: sets of ${made.count} use every number, so each win paid about the same as average. Only the spread helps here.`,
+            `第${TESTED[0]}〜${TESTED[1]}回での検証：${made.count}口ではすべての数字を使うため、当せん1口あたりの金額は平均とほぼ同じでした。効果があるのは重なりを減らすことだけです。`)
+          : t(`Tested on draws ${TESTED[0]}–${TESTED[1]}: sets of ${made.count} made this way paid ${pct(four)} more per 4-match win and ${pct(five)} more per 5-match win than average. They did not win more often because of it.`,
+            `第${TESTED[0]}〜${TESTED[1]}回での検証：この方法の${made.count}口は、当せん1口あたりの金額が平均より4個一致で${pct(four)}、5個一致で${pct(five)}多くなりました。数字の人気によって当たりやすくなるわけではありません。`)}
       </P>
+
+      <SavedLines />
 
       <H2>{t('Which numbers people pick', '数字の人気')}</H2>
       <P muted>

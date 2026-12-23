@@ -2,7 +2,7 @@ import smart from '../assets/data/smart-lines.json';
 
 /** Smart Lines: how to spread and choose lines. Nothing here predicts a draw. */
 export const LINE_PRICE = 300; // yen
-export const LINE_COUNTS = [5, 10, 20] as const;
+export const LINE_COUNTS = [5, 10, 20, 50] as const;
 export type LineCount = (typeof LINE_COUNTS)[number];
 /** Change in the number of winners when this number is drawn (log scale, index 0 = number 1). */
 export const POPULARITY: number[] = smart.popularity;

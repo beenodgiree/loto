@@ -5,6 +5,7 @@ import { Balls, Button, Card, Chip, Freshness, H2, Meta, P, Row, Screen, Tag, st
 import { numberStats, useData } from '../src/data/store';
 import type { Draw } from '../src/data/types';
 import { jst, useLang } from '../src/i18n';
+import { check, useSaved } from '../src/saved';
 import { C, mono } from '../src/theme';
 
 const yen = (v: number | null) => (v == null ? null : '¥' + v.toLocaleString('en-US'));
@@ -38,6 +39,10 @@ export default function Results() {
   const filtering = !!(query.trim() || year || num);
   const list = filtered.slice(0, shown);
 
+  const mine = useSaved(data).filter((s) => s.draw === n).map((s) => check(s, data)!);
+  const myLines = mine.reduce((a, c) => a + c.lines.length, 0);
+  const myWins = mine.reduce((a, c) => a + c.won, 0);
+
   const now = Date.now();
   const cutoff = data.next.cutoff ? new Date(data.next.cutoff).getTime() : null;
 
@@ -65,6 +70,15 @@ export default function Results() {
           </View>
         ) : null}
       </Card>
+
+      {mine.length ? (
+        <Card accent={myWins ? 'green' : undefined}>
+          <H2>{t('Your saved lines', '保存した組み合わせ')}</H2>
+          <Row label={t('Best line', '最も多く一致した口')} value={t(`${Math.max(...mine.map((c) => c.best))} of 7`, `7個中${Math.max(...mine.map((c) => c.best))}個`)} />
+          <Row label={t('Lines with a prize', '当せんした口数')} value={`${myWins} / ${myLines}`} strong={myWins > 0} />
+          <Button label={t('See your lines', '組み合わせを見る')} onPress={() => router.navigate('/smart')} />
+        </Card>
+      ) : null}
 
       <Card>
         <H2>{t(`Next draw · #${data.next.draw}`, `次回 · 第${data.next.draw}回`)}</H2>

@@ -37,8 +37,9 @@ REVERSE PREDICTION LAB
 • Check any past draw and compare with random selection and exact probability
 
 SMART LINES — NOT PREDICTIONS
-• Spreads numbers across 5, 10 or 20 lines and prefers numbers fewer people pick, because prizes are shared
+• Spreads numbers across 5, 10, 20 or 50 lines and prefers numbers fewer people pick, because prizes are shared
 • Always shows the exact chance, the cost and how much is lost on average
+• Save lines for the next draw and the app checks them when the result arrives. They stay on your phone
 
 HONEST ACCURACY
 • See how a learning model did on all 708 past draws, draw by draw. It did not beat random picks
@@ -68,8 +69,9 @@ Loto Intelligenceは、ロト7の研究アプリです。
 ・過去の回をランダムや理論値と比較できます
 
 賢い買い方（予測ではありません）
-・5口・10口・20口に数字を分散し、選ぶ人が少ない数字を優先します（賞金は分け合うため）
+・5口・10口・20口・50口に数字を分散し、選ぶ人が少ない数字を優先します（賞金は分け合うため）
 ・正確な確率、費用、平均の損失をいつも表示します
+・次回用に保存した組み合わせを、結果の反映後に自動で照合します（端末内だけに保存）
 
 正直な精度
 ・学習モデルを過去708回すべてで検証した結果を1回ずつ確認できます。ランダムを上回りませんでした
@@ -87,7 +89,7 @@ Loto Intelligenceは、ロト7の研究アプリです。
 Loto Intelligence is an information and research app about Japan's LOTO 7 lottery. It has no login and no purchases. It shows a small banner ad from Google AdMob at the bottom of each screen, labelled "AD"; the App Tracking Transparency prompt appears shortly after launch, and only non-personalised ads are requested if tracking is not allowed.
 
 - It shows official public draw results. A cloud job adds a new draw only when two independent public sources (takarakuji-loto7.jp and kujidata.jp) publish exactly the same numbers.
-- "Smart Lines" suggests how to spread numbers over several lines. It is labelled "Not a prediction", opens with "You will usually lose money", and shows the cost, the exact chance and the average return. The app cannot buy, sell or place anything: there are no tickets, payments, wagers, prizes or links to a seller.
+- "Smart Lines" suggests how to spread numbers over several lines. It is labelled "Not a prediction", opens with "You will usually lose money", and shows the cost, the exact chance and the average return. People can save lines on the phone and see how many numbers matched after the draw. The app cannot buy, sell or place anything: there are no tickets, payments, wagers, prizes or links to a seller.
 - Before each draw a server locks one line from a learning model and one random line, so the app can show openly whether the model does better than chance.
 - "Experimental predictions" are statistical research records registered before each draw and scored afterwards. They are always labelled as experimental, look different from winning numbers, and every screen states that no method beats random selection (1 in 10,295,472).
 - The app does not sell lottery tickets, accept payments, link to betting, or offer real-money or simulated gambling.
