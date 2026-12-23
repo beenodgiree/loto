@@ -180,7 +180,7 @@ async function download(url: string): Promise<string> {
     if (!res.url.startsWith("https://")) throw new Error("Redirected away from HTTPS");
     const text = await res.text();
     if (text.length > 2_000_000) throw new Error("Page too large");
-    return text.replace(/^﻿/, "");
+    return text.replace(/^\uFEFF/, "");
   } finally {
     clearTimeout(timer);
   }
