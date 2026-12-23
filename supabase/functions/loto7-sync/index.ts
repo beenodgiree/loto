@@ -40,6 +40,7 @@ type Snapshot = {
   next: { draw: number; cutoff: string | null; predictions: Prediction[] };
   latestScores: unknown[];
   reverse: { draws: [number, number, number[], number[]][]; upcoming: { draw: number; through: number; order: number[] } | null; [k: string]: unknown };
+  pool?: { draw: number; carryover: number } | null;
   cloudResults?: { draw: number; checkedAt: string; sources: string[] }[];
   [k: string]: unknown;
 };
@@ -135,7 +136,7 @@ function recentDraws(html: string): Map<number, Draw> {
 }
 
 /** Second source: the draw's detail page with numbers and payouts. */
-function detailedDraw(html: string, n: number): { draw: Draw; prizes: (number | null)[] } {
+function detailedDraw(html: string, n: number): { draw: Draw; prizes: (number | null)[]; carryover: number | null } {
   const m = metaDescription(html).match(
     /ロト7第([0-9]+)回（([0-9]+)年([0-9]+)月([0-9]+)日(?:（[^）]+）)?抽せん）の当せん番号は([0-9 ]+)、ボーナス数字は([0-9 ]+)です/,
   );
@@ -153,7 +154,16 @@ function detailedDraw(html: string, n: number): { draw: Draw; prizes: (number | 
     else throw new Error(`Unrecognized published payout for draw ${n}`);
   }
   if (tiers.size !== 6) throw new Error(`Incomplete payout table for draw ${n}`);
-  return { draw, prizes: [1, 2, 3, 4, 5, 6].map((i) => tiers.get(i) ?? null) };
+  // The page leaves the carryover out when the jackpot was won and nothing rolled over.
+  const carryover = carryoverYen(html) ?? (tiers.get(1) ? 0 : null);
+  return { draw, prizes: [1, 2, 3, 4, 5, 6].map((i) => tiers.get(i) ?? null), carryover };
+}
+
+/** Jackpot money rolled over to the next draw, or null when the page does not state it. Never blocks a result. */
+export function carryoverYen(html: string): number | null {
+  const m = decode(html).match(/キャリーオーバー\s*[：:]?\s*(?:[0-9,億万]+円\s*[（(]\s*([0-9,]+)円\s*[）)]|(なし|0円))/);
+  if (!m) return null;
+  return m[2] ? 0 : Number(m[1].replace(/,/g, ""));
 }
 
 async function download(url: string): Promise<string> {
@@ -173,7 +183,7 @@ async function download(url: string): Promise<string> {
 
 // ---------- adding a verified draw ----------
 
-function addVerifiedDraw(s: Snapshot, draw: Draw, prizes: (number | null)[], now: string): Snapshot {
+function addVerifiedDraw(s: Snapshot, draw: Draw, prizes: (number | null)[], carryover: number | null, now: string): Snapshot {
   const [n, , mains, bonus] = draw;
   const next = structuredClone(s);
   next.draws.push(draw);
@@ -193,6 +203,7 @@ function addVerifiedDraw(s: Snapshot, draw: Draw, prizes: (number | null)[], now
   next.reverse.upcoming = null;
   // Forecasts for the following draw come only from the research system.
   next.next = { draw: n + 1, cutoff: null, predictions: [] };
+  next.pool = carryover === null ? null : { draw: n + 1, carryover };
   next.cloudResults = [...(s.cloudResults ?? []), { draw: n, checkedAt: now, sources: [HISTORY_URL, DETAIL_URL(n)] }];
   next.publishedAt = now;
   return next;
@@ -241,7 +252,9 @@ Deno.serve(async (req: Request) => {
         const newer = candidate.draws.length > current.draws.length ||
           (candidate.draws.length === current.draws.length && candidate.publishedAt > current.publishedAt);
         if (!problem && newer) {
-          current = candidate;
+          // The research system does not record the carryover; keep ours while it is for the same draw.
+          const pool = candidate.pool ?? (current.pool?.draw === candidate.next.draw ? current.pool : null);
+          current = { ...candidate, pool };
           changed = true;
           log.push(`took newer GitHub copy (published ${candidate.publishedAt})`);
         } else if (problem && problem !== "older") log.push(`GitHub copy ignored: ${problem}`);
@@ -258,9 +271,9 @@ Deno.serve(async (req: Request) => {
       index ??= recentDraws(await download(HISTORY_URL));
       const listed = index.get(n);
       if (!listed) { log.push(`draw #${n} not published yet`); break; }
-      const { draw, prizes } = detailedDraw(await download(DETAIL_URL(n)), n);
+      const { draw, prizes, carryover } = detailedDraw(await download(DETAIL_URL(n)), n);
       if (JSON.stringify(draw) !== JSON.stringify(listed)) throw new Error(`The two sources disagree about draw ${n}`);
-      current = addVerifiedDraw(current, draw, prizes, now);
+      current = addVerifiedDraw(current, draw, prizes, carryover, now);
       changed = true;
       log.push(`added verified draw #${n} (${draw[1]})`);
     }

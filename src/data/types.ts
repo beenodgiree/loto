@@ -52,6 +52,8 @@ export type Snapshot = {
     /** null until the research system ranks the next draw. */
     upcoming: { draw: number; date?: string; through: number; order: number[] } | null;
   };
+  /** Jackpot money rolled over into this draw, read by the cloud from the result page. */
+  pool?: { draw: number; carryover: number } | null;
   /** Draws added by the cloud after both public sources agreed. */
   cloudResults?: { draw: number; checkedAt: string; sources: string[] }[];
 };
