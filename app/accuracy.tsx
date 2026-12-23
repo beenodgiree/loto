@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { ScrollView } from 'react-native';
-import { Button, Card, Chip, Freshness, H2, Histogram, Meta, P, Row, Screen, Tag } from '../src/components/ui';
+import { Button, Card, Chip, Freshness, H2, Histogram, Meta, More, P, Row, Screen, Tag } from '../src/components/ui';
 import { groupLabel, statusLabel } from '../src/labels';
 import { FAIR_MEAN, useData } from '../src/data/store';
 import type { MethodRecord } from '../src/data/types';
@@ -35,6 +35,36 @@ function MethodCard({ m }: { m: MethodRecord }) {
   );
 }
 
+/** Same names as in supabase/functions/loto7-sync/index.ts. */
+const LEARNER = 'Cloud learner';
+const RANDOM = 'Random control (cloud)';
+const SD = 0.946; // spread of matches for one line in one draw
+const MIN_DRAWS = 20;
+// Checked after every draw, luck alone passes this about once in 180 ten-year runs.
+const PROOF = 3.5;
+
+function LearnerRecord() {
+  const { data } = useData();
+  const { t } = useLang();
+  const of = (name: string) => (data.cloudScores ?? []).flatMap((c) => c.scores.filter((s) => s.name === name).map((s) => s.matches));
+  const mine = of(LEARNER), random = of(RANDOM);
+  const mean = (a: number[]) => (a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(2) : '–');
+  const z = (mine.reduce((a, b) => a + b, 0) - mine.length * FAIR_MEAN) / (SD * Math.sqrt(mine.length || 1));
+  const verdict = mine.length < MIN_DRAWS
+    ? t(`Too early: ${mine.length} of ${MIN_DRAWS} draws`, `判定前：${MIN_DRAWS}回中${mine.length}回`)
+    : z >= PROOF ? t('Better than luck so far', '偶然を上回っています') : t('No better than luck', '偶然と変わりません');
+  return (
+    <Card accent="amber">
+      <Text style={{ color: C.text, fontWeight: '700', fontSize: 16 }}>{t('Cloud learner vs random', 'クラウド学習モデルとランダムの比較')}</Text>
+      <P muted>{t('Before every draw, the learner studies all past results and locks one line. A random line is locked beside it.', '毎回の抽せん前に、過去のすべての結果から学習して1本を登録し、ランダムな1本も同時に登録します。')}</P>
+      <Row label={t('Draws scored', '採点した回数')} value={`${mine.length}`} />
+      <Row label={t('Learner, average matches', '学習モデルの平均一致数')} value={mean(mine)} />
+      <Row label={t('Random line, average matches', 'ランダムの平均一致数')} value={mean(random)} />
+      <Row label={t('Verdict', '判定')} value={verdict} strong={mine.length >= MIN_DRAWS && z >= PROOF} />
+    </Card>
+  );
+}
+
 export default function Accuracy() {
   const { data } = useData();
   const { t, lang } = useLang();
@@ -44,7 +74,9 @@ export default function Accuracy() {
   const exact = [...data.replay, ...data.prospective].reduce((s, m) => s + (m.histogram[7] ?? 0), 0)
     + cloud.reduce((s, c) => s + c.scores.filter((x) => x.matches === 7).length, 0);
   const six = data.replay.reduce((s, m) => s + (m.histogram[6] ?? 0), 0);
-  const liveDraws = Math.max(0, ...data.prospective.map((m) => m.draws)) + cloud.length;
+  // Draws not in cloudResults are already part of the research system's own count.
+  const added = new Set((data.cloudResults ?? []).map((c) => c.draw));
+  const liveDraws = Math.max(0, ...data.prospective.map((m) => m.draws)) + cloud.filter((c) => added.has(c.draw)).length;
 
   return (
     <Screen title={t('Historical accuracy', '過去の精度')}
@@ -72,7 +104,9 @@ export default function Accuracy() {
         ))}
       </Card>
 
-      {[...cloud].reverse().map((c) => {
+      <LearnerRecord />
+
+      <More items={[...cloud].reverse()} initial={3} moreLabel={(r) => t(`Show ${r} more draws`, `さらに${r}回を表示`)} render={(c: (typeof cloud)[number]) => {
         const mean = c.scores.reduce((s, x) => s + x.matches, 0) / c.scores.length;
         return (
           <Card key={c.draw}>
@@ -83,7 +117,7 @@ export default function Accuracy() {
             ))}
           </Card>
         );
-      })}
+      }} />
 
       <H2>{t('The big test', '大規模な検証')}</H2>
       <Card>

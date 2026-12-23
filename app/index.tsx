@@ -71,8 +71,8 @@ export default function Results() {
         {!cutoff ? (
           <>
             <Tag kind="info">{t('FORECASTS NOT PUBLISHED YET', '予測はまだ公開されていません')}</Tag>
-            <P muted>{t('The research system locks its experimental lines before the Friday 18:00 JST cutoff. They appear here automatically.',
-              '研究システムは金曜18:00の締め切り前に実験的な予測を登録します。登録後、ここに自動で表示されます。')}</P>
+            <P muted>{t('Experimental lines are locked before the 18:00 JST cutoff on the draw day. They appear here automatically.',
+              '実験的な予測は抽せん日18:00の締め切り前に登録されます。登録後、ここに自動で表示されます。')}</P>
           </>
         ) : now > cutoff ? (
           <>

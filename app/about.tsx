@@ -35,8 +35,8 @@ export default function About() {
         {statusText[status] ? <P muted>{statusText[status]}</P> : null}
         {DATA_URL ? <Button label={t('Check for updates', '更新を確認')} onPress={() => refresh(true)} disabled={status === 'checking'} /> : null}
       </Card>
-      <P muted>{t('New results are added automatically: a server checks two public result sources every 30 minutes on draw days and adds a draw only when both agree. Experimental lines and Reverse Lab rankings come only from the research system and are never changed after they are locked.',
-        '新しい結果は自動で追加されます。抽せん日にはサーバーが30分ごとに2つの公開情報源を確認し、両方が一致した場合のみ追加します。実験的な予測と逆予測ラボの順位は研究システムからのみ届き、登録後に変更されることはありません。')}</P>
+      <P muted>{t('New results are added automatically: a server checks two public result sources every 30 minutes on draw days and adds a draw only when both agree. The same server locks one line from a learning model and one random line before every draw. Other experimental lines and Reverse Lab rankings come from the research system. No line is changed after it is locked.',
+        '新しい結果は自動で追加されます。抽せん日にはサーバーが30分ごとに2つの公開情報源を確認し、両方が一致した場合のみ追加します。同じサーバーが毎回の抽せん前に、学習モデルの予測1本とランダムな1本を登録します。その他の実験的な予測と逆予測ラボの順位は研究システムから届きます。登録後に変更されることはありません。')}</P>
 
       <H2>{t('What this app is', 'このアプリの目的')}</H2>
       <Card>

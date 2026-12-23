@@ -57,8 +57,8 @@ export default function Predictions() {
       ) : (
         <Card>
           <Tag kind="info">{t('NOT PUBLISHED YET', '未公開')}</Tag>
-          <P muted>{t(`Lines for draw #${next.draw} appear here automatically once the research system locks them, before the Friday 18:00 JST cutoff. Nothing is shown until then, so nothing can be changed after the draw.`,
-            `第${next.draw}回の予測は、研究システムが金曜18:00の締め切り前に登録すると自動で表示されます。それまでは何も表示しないため、抽せん後に変更されることはありません。`)}</P>
+          <P muted>{t(`Lines for draw #${next.draw} appear here automatically once they are locked, before the 18:00 JST cutoff on the draw day. Nothing is shown until then, so nothing can be changed after the draw.`,
+            `第${next.draw}回の予測は、抽せん日18:00の締め切り前に登録されると自動で表示されます。それまでは何も表示しないため、抽せん後に変更されることはありません。`)}</P>
         </Card>
       )}
 

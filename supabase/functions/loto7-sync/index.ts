@@ -8,17 +8,20 @@
 //      (this is how new locked forecasts from the research system reach the app)
 //   3. looks for the next draw's official result on two public sources, the same ones the
 //      research system uses, and adds it only when both agree exactly
-//   4. writes the data file (only if something changed) and a small status file
+//   4. locks two lines for the next draw before its cutoff: the cloud learner's (learner.ts) and a
+//      random one to compare it with. They are kept exactly as locked and scored in step 3.
+//   5. writes the data file (only if something changed) and a small status file
 //
 // Integrity rules (also enforced by the app): past results are never changed, locked
-// forecasts are never edited, nothing is invented. Forecasts are never created here;
-// a new draw's locked lines are only scored against the verified result.
+// forecasts are never edited, nothing is invented. A line is only locked before the cutoff and
+// only scored when it was locked in time.
 //
 // Who may call it: only a caller with the sync secret. The database made the secret itself
 // (Supabase Vault); only its SHA-256 hash is in loto7_config. verify_jwt = false because the
 // database has no user token to send.
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
+import { learnerLine, randomLine } from "./learner.ts";
 
 const BUCKET = "loto-public";
 const SNAPSHOT = "loto7/snapshot.json";
@@ -185,17 +188,61 @@ async function download(url: string): Promise<string> {
 
 // ---------- live record ----------
 
+export const LEARNER = "Cloud learner";
+export const RANDOM = "Random control (cloud)";
+const isCloud = (p: { name: string }) => p.name === LEARNER || p.name === RANDOM;
+
+/** Sales close at 18:00 Japan time on the draw day. */
+const cutoffOf = (day: string) => `${day}T09:00:00.000Z`;
+
+/** Next draw day: a week later, or two when that falls on 31 December to 3 January (true for draws 1–708). */
+export function nextDrawDay(last: string): string {
+  const day = new Date(`${last}T00:00:00Z`);
+  day.setUTCDate(day.getUTCDate() + 7);
+  const md = day.toISOString().slice(5, 10);
+  if (md === "12-31" || md <= "01-03") day.setUTCDate(day.getUTCDate() + 7);
+  return day.toISOString().slice(0, 10);
+}
+
+const scored = (lines: Prediction[], day: string, mains: number[]) =>
+  lines.filter((p) => p.lockedBeforeCutoff && !(isCloud(p) && p.registered >= cutoffOf(day)))
+    .map((p) => ({ name: p.name, nameJa: p.nameJa ?? p.name, line: p.line, matches: p.line.filter((x) => mains.includes(x)).length }));
+
+/** Lock the cloud's two lines for the next draw, unless they exist already or the cutoff has passed. */
+export function lockCloudLines(s: Snapshot, now: string): Snapshot | null {
+  const cutoff = s.next.cutoff ?? cutoffOf(nextDrawDay(s.draws[s.draws.length - 1][1]));
+  if (s.next.predictions.some(isCloud) || Date.parse(now) >= Date.parse(cutoff)) return null;
+  const lock = (name: string, nameJa: string, line: number[]): Prediction => ({ name, nameJa, line, registered: now, lockedBeforeCutoff: true });
+  return { ...s, publishedAt: now, next: { ...s.next, cutoff, predictions: [
+    ...s.next.predictions,
+    lock(LEARNER, "クラウド学習モデル", learnerLine(s.draws.map((d) => d[2]))),
+    lock(RANDOM, "ランダム（比較用）", randomLine()),
+  ] } };
+}
+
+/** The research copy does not know the cloud's locked lines; put them back before comparing or using it. */
+export function withCloudLocks(candidate: Snapshot, current: Snapshot): Snapshot {
+  if (!candidate?.next || candidate.next.draw !== current.next.draw) return candidate;
+  const have = new Set(candidate.next.predictions.map((p) => p.name));
+  const ours = current.next.predictions.filter((p) => isCloud(p) && !have.has(p.name));
+  return { ...candidate, next: { ...candidate.next, cutoff: candidate.next.cutoff ?? current.next.cutoff, predictions: [...candidate.next.predictions, ...ours] } };
+}
+
 /**
- * Scores to keep after looking at another copy of the data. `base` is the copy in use: scores for
- * draws its research export already covers (not listed in cloudResults) are dropped, so nothing is
- * counted twice. A score is used only if it is right for the verified result.
+ * Scores to keep after looking at another copy of the data. `base` is the copy in use. For draws
+ * its research export already covers (not listed in cloudResults) only the cloud's own lines are
+ * kept, so nothing is counted twice. A score is used only if it is right for the verified result.
  */
 export function mergeScores(base: Snapshot, other: Snapshot): CloudScore[] {
   const cloud = new Set((base.cloudResults ?? []).map((c) => c.draw));
   const kept = new Map<number, CloudScore>();
-  for (const c of [...(other.cloudScores ?? []), ...(base.cloudScores ?? [])]) {
+  // The other copy may still be waiting for a draw this one already has: score its cloud lines now.
+  const waiting = base.draws[other.next.draw - 1];
+  const late = waiting ? [{ draw: waiting[0], scores: scored(other.next.predictions.filter(isCloud), waiting[1], waiting[2]) }] : [];
+  for (const entry of [...late, ...(other.cloudScores ?? []), ...(base.cloudScores ?? [])]) {
+    const c = cloud.has(entry.draw) ? entry : { ...entry, scores: entry.scores.filter(isCloud) };
     const mains = base.draws[c.draw - 1]?.[2];
-    if (!mains || !cloud.has(c.draw) || !c.scores.length) continue;
+    if (!mains || !c.scores.length || (kept.get(c.draw)?.scores.length ?? 0) > c.scores.length) continue;
     if (c.scores.every((x) => x.line.length === 7 && x.matches === x.line.filter((n) => mains.includes(n)).length)) kept.set(c.draw, c);
   }
   return [...kept.values()].sort((a, b) => a.draw - b.draw);
@@ -204,32 +251,26 @@ export function mergeScores(base: Snapshot, other: Snapshot): CloudScore[] {
 // ---------- adding a verified draw ----------
 
 function addVerifiedDraw(s: Snapshot, draw: Draw, prizes: (number | null)[], carryover: number | null, now: string): Snapshot {
-  const [n, , mains, bonus] = draw;
+  const [n, day, mains, bonus] = draw;
   const next = structuredClone(s);
   next.draws.push(draw);
   next.latestPrizes = prizes;
   if (s.next.draw === n) {
-    next.latestScores = s.next.predictions.map((p) => ({
+    const counted = scored(s.next.predictions, day, mains);
+    next.latestScores = counted.map((p) => ({
       name: p.name, nameJa: p.nameJa ?? p.name, group: "Locked forecast", status: "Scored", line: p.line,
       matches: p.line.filter((x) => mains.includes(x)).length,
       correct: p.line.filter((x) => mains.includes(x)),
       bonus: p.line.filter((x) => bonus.includes(x)),
     }));
     // latestScores is replaced at the next draw; keep every scored draw for the live record.
-    if (s.next.predictions.length) {
-      next.cloudScores = [...(s.cloudScores ?? []).filter((c) => c.draw !== n), {
-        draw: n, scores: s.next.predictions.map((p) => ({
-          name: p.name, nameJa: p.nameJa ?? p.name, line: p.line, matches: p.line.filter((x) => mains.includes(x)).length,
-        })),
-      }];
-    }
+    if (counted.length) next.cloudScores = [...(s.cloudScores ?? []).filter((c) => c.draw !== n), { draw: n, scores: counted }];
   } else {
     next.latestScores = [];
   }
   const up = s.reverse.upcoming;
   if (up && up.draw === n && !s.reverse.draws.some((r) => r[0] === n)) next.reverse.draws.push([n, up.through, up.order, []]);
   next.reverse.upcoming = null;
-  // Forecasts for the following draw come only from the research system.
   next.next = { draw: n + 1, cutoff: null, predictions: [] };
   next.pool = carryover === null ? null : { draw: n + 1, carryover };
   next.cloudResults = [...(s.cloudResults ?? []), { draw: n, checkedAt: now, sources: [HISTORY_URL, DETAIL_URL(n)] }];
@@ -268,7 +309,8 @@ Deno.serve(async (req: Request) => {
 
     // 2. research system's copy on GitHub
     try {
-      const candidate = JSON.parse(await download(GITHUB_SNAPSHOT)) as Snapshot;
+      const loaded = JSON.parse(await download(GITHUB_SNAPSHOT)) as Snapshot;
+      const candidate = current ? withCloudLocks(loaded, current) : loaded;
       if (!current) {
         const problem = checkSnapshot(candidate);
         if (problem) throw new Error(`GitHub copy failed checks: ${problem}`);
@@ -316,6 +358,15 @@ Deno.serve(async (req: Request) => {
       log.push(`added verified draw #${n} (${draw[1]})`);
     }
 
+    // 4. the cloud's own lines for the next draw
+    const locked = lockCloudLines(current, now);
+    if (locked) {
+      current = locked;
+      changed = true;
+      log.push(`locked 2 cloud lines for draw #${current.next.draw} (cutoff ${current.next.cutoff})`);
+    }
+
+    // 5. save
     const problem = checkSnapshot(current);
     if (problem) throw new Error(`Result failed checks: ${problem}`);
     if (changed) {
