@@ -41,6 +41,8 @@ export type Snapshot = {
   next: { draw: number; cutoff: string | null; predictions: Prediction[] };
   latestScores: Score[];
   prospective: MethodRecord[];
+  /** Locked lines scored by the cloud for draws the research system has not exported yet. */
+  cloudScores?: { draw: number; scores: { name: string; nameJa?: string; line: number[]; matches: number }[] }[];
   replay: MethodRecord[];
   studies: { id: string; methods: MethodRecord[] }[];
   reverse: {

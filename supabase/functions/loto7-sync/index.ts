@@ -31,6 +31,7 @@ const MAX_NEW_DRAWS = 3;
 
 type Draw = [number, string, number[], number[]];
 type Prediction = { name: string; nameJa?: string; line: number[]; registered: string; lockedBeforeCutoff: boolean };
+type CloudScore = { draw: number; scores: { name: string; nameJa?: string; line: number[]; matches: number }[] };
 type Snapshot = {
   schema: 1;
   game: "loto7";
@@ -41,6 +42,7 @@ type Snapshot = {
   latestScores: unknown[];
   reverse: { draws: [number, number, number[], number[]][]; upcoming: { draw: number; through: number; order: number[] } | null; [k: string]: unknown };
   pool?: { draw: number; carryover: number } | null;
+  cloudScores?: CloudScore[];
   cloudResults?: { draw: number; checkedAt: string; sources: string[] }[];
   [k: string]: unknown;
 };
@@ -181,6 +183,24 @@ async function download(url: string): Promise<string> {
   }
 }
 
+// ---------- live record ----------
+
+/**
+ * Scores to keep after looking at another copy of the data. `base` is the copy in use: scores for
+ * draws its research export already covers (not listed in cloudResults) are dropped, so nothing is
+ * counted twice. A score is used only if it is right for the verified result.
+ */
+export function mergeScores(base: Snapshot, other: Snapshot): CloudScore[] {
+  const cloud = new Set((base.cloudResults ?? []).map((c) => c.draw));
+  const kept = new Map<number, CloudScore>();
+  for (const c of [...(other.cloudScores ?? []), ...(base.cloudScores ?? [])]) {
+    const mains = base.draws[c.draw - 1]?.[2];
+    if (!mains || !cloud.has(c.draw) || !c.scores.length) continue;
+    if (c.scores.every((x) => x.line.length === 7 && x.matches === x.line.filter((n) => mains.includes(n)).length)) kept.set(c.draw, c);
+  }
+  return [...kept.values()].sort((a, b) => a.draw - b.draw);
+}
+
 // ---------- adding a verified draw ----------
 
 function addVerifiedDraw(s: Snapshot, draw: Draw, prizes: (number | null)[], carryover: number | null, now: string): Snapshot {
@@ -195,6 +215,14 @@ function addVerifiedDraw(s: Snapshot, draw: Draw, prizes: (number | null)[], car
       correct: p.line.filter((x) => mains.includes(x)),
       bonus: p.line.filter((x) => bonus.includes(x)),
     }));
+    // latestScores is replaced at the next draw; keep every scored draw for the live record.
+    if (s.next.predictions.length) {
+      next.cloudScores = [...(s.cloudScores ?? []).filter((c) => c.draw !== n), {
+        draw: n, scores: s.next.predictions.map((p) => ({
+          name: p.name, nameJa: p.nameJa ?? p.name, line: p.line, matches: p.line.filter((x) => mains.includes(x)).length,
+        })),
+      }];
+    }
   } else {
     next.latestScores = [];
   }
@@ -254,10 +282,20 @@ Deno.serve(async (req: Request) => {
         if (!problem && newer) {
           // The research system does not record the carryover; keep ours while it is for the same draw.
           const pool = candidate.pool ?? (current.pool?.draw === candidate.next.draw ? current.pool : null);
-          current = { ...candidate, pool };
+          current = { ...candidate, pool, cloudScores: mergeScores(candidate, current) };
           changed = true;
           log.push(`took newer GitHub copy (published ${candidate.publishedAt})`);
-        } else if (problem && problem !== "older") log.push(`GitHub copy ignored: ${problem}`);
+        } else {
+          if (problem && problem !== "older") log.push(`GitHub copy ignored: ${problem}`);
+          // An older copy can still hold scores this file lost.
+          const scores = checkSnapshot(candidate) ? current.cloudScores ?? [] : mergeScores(current, candidate);
+          if (JSON.stringify(scores) !== JSON.stringify(current.cloudScores ?? [])) {
+            // The app only takes a file with a newer date.
+            current = { ...current, cloudScores: scores, publishedAt: now };
+            changed = true;
+            log.push(`restored live scores for ${scores.map((s) => `#${s.draw}`).join(", ")}`);
+          }
+        }
       }
     } catch (e) {
       log.push(`GitHub copy not read: ${e instanceof Error ? e.message : e}`);

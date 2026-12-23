@@ -1,7 +1,8 @@
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { ScrollView } from 'react-native';
-import { Card, Chip, Freshness, H2, Histogram, Meta, P, Row, Screen, Tag } from '../src/components/ui';
+import { Button, Card, Chip, Freshness, H2, Histogram, Meta, P, Row, Screen, Tag } from '../src/components/ui';
 import { groupLabel, statusLabel } from '../src/labels';
 import { FAIR_MEAN, useData } from '../src/data/store';
 import type { MethodRecord } from '../src/data/types';
@@ -39,9 +40,11 @@ export default function Accuracy() {
   const { t, lang } = useLang();
   const groups = useMemo(() => [...new Set(data.replay.map((m) => m.group))], [data.replay]);
   const [group, setGroup] = useState(groups.find((g) => g.startsWith('Version 2')) ?? groups[0]);
-  const exact = [...data.replay, ...data.prospective].reduce((s, m) => s + (m.histogram[7] ?? 0), 0);
+  const cloud = data.cloudScores ?? [];
+  const exact = [...data.replay, ...data.prospective].reduce((s, m) => s + (m.histogram[7] ?? 0), 0)
+    + cloud.reduce((s, c) => s + c.scores.filter((x) => x.matches === 7).length, 0);
   const six = data.replay.reduce((s, m) => s + (m.histogram[6] ?? 0), 0);
-  const liveDraws = Math.max(0, ...data.prospective.map((m) => m.draws));
+  const liveDraws = Math.max(0, ...data.prospective.map((m) => m.draws)) + cloud.length;
 
   return (
     <Screen title={t('Historical accuracy', '過去の精度')}
@@ -67,6 +70,25 @@ export default function Accuracy() {
         {data.prospective.map((m) => (
           <Row key={m.group + m.name} label={lang === 'ja' ? m.nameJa || m.name : m.name} value={`${m.mean.toFixed(1)} · ${t('best', '最高')} ${best(m.histogram)}/7`} />
         ))}
+      </Card>
+
+      {[...cloud].reverse().map((c) => {
+        const mean = c.scores.reduce((s, x) => s + x.matches, 0) / c.scores.length;
+        return (
+          <Card key={c.draw}>
+            <Text style={{ color: C.text, fontWeight: '700' }}>{t(`Draw #${c.draw} · ${c.scores.length} lines`, `第${c.draw}回 · ${c.scores.length}本`)}</Text>
+            <Row label={t('Average matches', '平均一致数')} value={`${mean.toFixed(2)} (${t('random', 'ランダム')} ${FAIR_MEAN.toFixed(2)})`} />
+            {[...c.scores].sort((a, b) => b.matches - a.matches).map((x) => (
+              <Row key={x.name} label={lang === 'ja' ? x.nameJa || x.name : x.name} value={`${x.matches}/7`} />
+            ))}
+          </Card>
+        );
+      })}
+
+      <H2>{t('The big test', '大規模な検証')}</H2>
+      <Card>
+        <P>{t('We predicted every draw from #1, one by one, and recorded why each number was missed.', '第1回から1回ずつ予測し、外した数字の理由をすべて記録しました。')}</P>
+        <Button label={t('See the 708-draw test', '708回の検証を見る')} onPress={() => router.navigate('/history')} />
       </Card>
 
       <H2>{t('Past-data replays', '過去データでの再検証')}</H2>

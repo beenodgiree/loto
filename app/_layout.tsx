@@ -33,6 +33,7 @@ function AppTabs() {
       <Tabs.Screen name="smart" options={tab(t('Smart', '買い方'), 'grid-outline')} />
       <Tabs.Screen name="lab" options={tab(t('Reverse', '逆予測'), 'funnel-outline')} />
       <Tabs.Screen name="accuracy" options={tab(t('Accuracy', '精度'), 'stats-chart-outline')} />
+      <Tabs.Screen name="history" options={{ href: null }} />
       <Tabs.Screen name="about" options={tab(t('About', '情報'), 'information-circle-outline')} />
     </Tabs>
   );
