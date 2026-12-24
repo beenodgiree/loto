@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import { Linking, Text, View } from 'react-native';
 import { Button, Card, Chip, H2, Meta, P, Row, Screen } from '../src/components/ui';
 import { DATA_URL, useData } from '../src/data/store';
@@ -40,8 +41,8 @@ export default function About() {
 
       <H2>{t('What this app is', 'このアプリの目的')}</H2>
       <Card>
-        <P>{t('Loto Intelligence is a research project that records, before every LOTO 7 draw, what a set of statistical methods would have picked, then scores them honestly against the official result.',
-          'Loto Intelligenceは、ロト7の各回の前に統計的な方法が選んだ数字を記録し、公式結果と正直に比較する研究プロジェクトです。')}</P>
+        <P>{t('ロト7分析 (Loto Intelligence) is a research project that records, before every LOTO 7 draw, what a set of statistical methods would have picked, then scores them honestly against the official result.',
+          'ロト7分析（Loto Intelligence）は、ロト7の各回の前に統計的な方法が選んだ数字を記録し、公式結果と正直に比較する研究プロジェクトです。')}</P>
         <P>{t('Lottery draws are designed to be random. After hundreds of tests, no method has shown a reliable advantage over random selection. Predictions are shown for research and entertainment only, and are never changed after their cutoff.',
           '宝くじの抽せんはランダムになるよう設計されています。数百の検証を行いましたが、ランダムな選び方より確実に優れた方法は見つかっていません。予測は研究と娯楽のためだけに表示し、締め切り後に変更することはありません。')}</P>
         <P>{t('This app does not sell tickets, take payments, or ask for any personal information. It shows ads from Google AdMob; you can choose whether Google may use tracking to make them more relevant (Settings › Privacy & Security › Tracking).',
@@ -66,7 +67,7 @@ export default function About() {
         <P muted>{t('Winning numbers and payouts are public LOTO 7 results, cross-checked between published sources by the research system. LOTO 7 is a lottery of Japan’s Takarakuji; this app is not affiliated with it.',
           '当せん番号と当せん金は公開されているロト7の結果で、研究システムが複数の公開情報源で照合しています。本アプリは宝くじの運営元とは関係ありません。')}</P>
       </Card>
-      <Meta>Loto Intelligence · v1.0.0</Meta>
+      <Meta>ロト7分析 (Loto Intelligence) · v{Constants.expoConfig?.version ?? ''}</Meta>
     </Screen>
   );
 }

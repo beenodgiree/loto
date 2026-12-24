@@ -13,6 +13,7 @@
         "usesNonExemptEncryption": false
       },
       "infoPlist": {
+        "CFBundleDisplayName": "ロト7分析",
         "CFBundleDevelopmentRegion": "en",
         "CFBundleLocalizations": [
           "en",
@@ -73,14 +74,14 @@
       [
         "expo-tracking-transparency",
         {
-          "userTrackingPermission": "Loto Intelligence shows ads from Google. Allowing tracking makes those ads more relevant to you. The app works the same if you say no, and it never collects your personal information."
+          "userTrackingPermission": "This app shows ads from Google. Allowing tracking makes those ads more relevant to you. The app works the same if you say no, and it never asks for your name, email or an account."
         }
       ],
       [
         "react-native-google-mobile-ads",
         {
           "iosAppId": "ca-app-pub-8940782895150595~1025115398",
-          "userTrackingUsageDescription": "Loto Intelligence shows ads from Google. Allowing tracking makes those ads more relevant to you. The app works the same if you say no, and it never collects your personal information.",
+          "userTrackingUsageDescription": "This app shows ads from Google. Allowing tracking makes those ads more relevant to you. The app works the same if you say no, and it never asks for your name, email or an account.",
           "delayAppMeasurementInit": true,
           "skAdNetworkItems": [
             "cstr6suwn9.skadnetwork",
