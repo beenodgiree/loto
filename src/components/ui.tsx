@@ -91,6 +91,8 @@ export function Screen({ title, intro, children }: { title: string; intro?: stri
     <SafeAreaView style={styles.screen} edges={['top']}>
       <ScrollView
         contentContainerStyle={styles.scroll}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
         refreshControl={<RefreshControl refreshing={status === 'checking'} onRefresh={() => refresh(true)} tintColor={C.green} colors={[C.green]} />}
       >
         <Text style={styles.h1} accessibilityRole="header">{title}</Text>

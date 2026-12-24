@@ -1,4 +1,6 @@
+import Constants from 'expo-constants';
 import { Linking, Text, View } from 'react-native';
+import { ProCard } from '../src/components/ProCard';
 import { Button, Card, Chip, H2, Meta, P, Row, Screen } from '../src/components/ui';
 import { DATA_URL, useData } from '../src/data/store';
 import { jst, useLang } from '../src/i18n';
@@ -26,6 +28,8 @@ export default function About() {
         <Chip label="日本語" on={lang === 'ja'} onPress={() => setLang('ja')} />
       </View>
 
+      <ProCard />
+
       <H2>{t('Data', 'データ')}</H2>
       <Card>
         <Row label={t('Verified results through', '検証済みの結果')} value={`#${last[0]} · ${last[1]}`} />
@@ -44,8 +48,8 @@ export default function About() {
           'Loto Intelligenceは、ロト7の各回の前に統計的な方法が選んだ数字を記録し、公式結果と正直に比較する研究プロジェクトです。')}</P>
         <P>{t('Lottery draws are designed to be random. After hundreds of tests, no method has shown a reliable advantage over random selection. Predictions are shown for research and entertainment only, and are never changed after their cutoff.',
           '宝くじの抽せんはランダムになるよう設計されています。数百の検証を行いましたが、ランダムな選び方より確実に優れた方法は見つかっていません。予測は研究と娯楽のためだけに表示し、締め切り後に変更することはありません。')}</P>
-        <P>{t('This app does not sell tickets, take payments, or ask for any personal information. It shows ads from Google AdMob; you can choose whether Google may use tracking to make them more relevant (Settings › Privacy & Security › Tracking).',
-          'このアプリは宝くじの販売や支払いの受け付けを行わず、個人情報の入力も求めません。Google AdMobの広告を表示します。広告の関連性を高めるトラッキングを許可するかどうかは選べます（設定 › プライバシーとセキュリティ › トラッキング）。')}</P>
+        <P>{t('This app does not sell tickets, take bets, or ask for any personal information. The only thing you can buy is the optional Pro upgrade, through Apple. The free version shows ads from Google AdMob; you can choose whether Google may use tracking to make them more relevant (Settings › Privacy & Security › Tracking).',
+          'このアプリは宝くじの販売や賭けの受け付けを行わず、個人情報の入力も求めません。購入できるのは、Appleを通じた任意のProだけです。無料版ではGoogle AdMobの広告を表示します。広告の関連性を高めるトラッキングを許可するかどうかは選べます（設定 › プライバシーとセキュリティ › トラッキング）。')}</P>
         <Text style={{ color: C.green }} accessibilityRole="link" onPress={() => Linking.openURL('https://beenodgiree.github.io/loto/privacy.html')}>
           {t('Privacy Policy', 'プライバシーポリシー')}
         </Text>
@@ -66,7 +70,7 @@ export default function About() {
         <P muted>{t('Winning numbers and payouts are public LOTO 7 results, cross-checked between published sources by the research system. LOTO 7 is a lottery of Japan’s Takarakuji; this app is not affiliated with it.',
           '当せん番号と当せん金は公開されているロト7の結果で、研究システムが複数の公開情報源で照合しています。本アプリは宝くじの運営元とは関係ありません。')}</P>
       </Card>
-      <Meta>Loto Intelligence · v1.0.0</Meta>
+      <Meta>Loto Intelligence · v{Constants.expoConfig?.version ?? ''}</Meta>
     </Screen>
   );
 }

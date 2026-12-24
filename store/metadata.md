@@ -1,10 +1,10 @@
-# App Store listing — Loto Intelligence 1.2.0
+# App Store listing — Loto Intelligence 1.3.0
 
 Name: Loto Intelligence
 Subtitle (EN): LOTO 7 results & research
 Subtitle (JA): ロト7の結果と予測研究
 Category: Reference (secondary: Entertainment)
-Price: Free · Availability: Japan
+Price: Free, with one optional in-app purchase · Availability: Japan
 Copyright: 2026 Albeen
 Privacy Policy URL: https://beenodgiree.github.io/loto/privacy.html
 Support URL: https://beenodgiree.github.io/loto/support.html
@@ -44,6 +44,13 @@ SMART LINES — NOT PREDICTIONS
 • Always shows the exact chance, the cost and how much is lost on average
 • Save lines for the next draw and the app checks them when the result arrives. They stay on your phone
 
+LOTO INTELLIGENCE PRO — OPTIONAL, ONE PAYMENT
+• No ads
+• Type in the tickets you bought and have them checked after the draw
+• See how much you spent and won
+• Get a reminder on draw nights
+• Pro does not improve your chance of winning. Results and predictions stay free
+
 HONEST ACCURACY
 • See how a learning model did on all 708 past draws, draw by draw. It did not beat random picks
 • The full record of every method, including the ones that failed
@@ -51,7 +58,7 @@ HONEST ACCURACY
 
 English and Japanese. Free with a small banner ad from Google AdMob. No account and no sign-in; you choose whether ads may be personalised.
 
-Loto Intelligence is for research and entertainment. It does not sell tickets, take payments or guarantee any result, and it is not affiliated with Takarakuji or any lottery operator. Please play responsibly.
+Loto Intelligence is for research and entertainment. It does not sell tickets, take bets or guarantee any result, and it is not affiliated with Takarakuji or any lottery operator. Please play responsibly.
 
 ## Description (JA)
 Loto Intelligenceは、ロト7の研究アプリです。
@@ -76,6 +83,13 @@ Loto Intelligenceは、ロト7の研究アプリです。
 ・正確な確率、費用、平均の損失をいつも表示します
 ・次回用に保存した組み合わせを、結果の反映後に自動で照合します（端末内だけに保存）
 
+Loto Intelligence Pro（任意・1回の支払い）
+・広告なし
+・購入したくじの数字を入力すると、抽せん後に自動で照合
+・使った金額と当せん金を記録
+・抽せん日にお知らせ
+・Proで当せん確率は上がりません。結果と予測は無料のままです
+
 正直な精度
 ・学習モデルを過去708回すべてで検証した結果を1回ずつ確認できます。ランダムを上回りませんでした
 ・失敗した方法も含めたすべての記録
@@ -83,32 +97,35 @@ Loto Intelligenceは、ロト7の研究アプリです。
 
 英語・日本語対応。Google AdMobの小さなバナー広告で無料。アカウント登録やログインは不要で、広告のパーソナライズは選択できます。
 
-本アプリは研究と娯楽のためのものです。宝くじの販売、支払いの受け付け、結果の保証は行わず、宝くじの運営元とは関係ありません。節度を持ってお楽しみください。
+本アプリは研究と娯楽のためのものです。宝くじの販売、賭けの受け付け、結果の保証は行わず、宝くじの運営元とは関係ありません。節度を持ってお楽しみください。
 
 ## Keywords (JA)
 ロト7,宝くじ,当せん番号,抽せん結果,ロトセブン,数字選択,確率計算
 
 ## Notes for App Review
-Loto Intelligence is an information and research app about Japan's LOTO 7 lottery. It has no login and no purchases. It shows a small banner ad from Google AdMob at the bottom of each screen, labelled "AD"; the App Tracking Transparency prompt appears shortly after launch, and only non-personalised ads are requested if tracking is not allowed.
+Loto Intelligence is an information and research app about Japan's LOTO 7 lottery. It has no login. There is one optional purchase, Loto Intelligence Pro (About tab, "See Pro"), which removes ads and adds a ticket checker, a money record and a local draw-night reminder. All results and predictions are free. The free version shows a small banner ad from Google AdMob at the bottom of each screen, labelled "AD"; the App Tracking Transparency prompt appears shortly after launch, and only non-personalised ads are requested if tracking is not allowed.
 
 - It shows official public draw results. A cloud job adds a new draw only when two independent public sources (takarakuji-loto7.jp and kujidata.jp) publish exactly the same numbers.
-- "Smart Lines" suggests how to spread numbers over several lines. It is labelled "Not a prediction", opens with "You will usually lose money", and shows the cost, the exact chance and the average return. People can save lines on the phone and see how many numbers matched after the draw. The app cannot buy, sell or place anything: there are no tickets, payments, wagers, prizes or links to a seller.
+- "Smart Lines" suggests how to spread numbers over several lines. It is labelled "Not a prediction", opens with "You will usually lose money", and shows the cost, the exact chance and the average return. People can save lines on the phone and see how many numbers matched after the draw. The app cannot buy, sell or place anything: there are no tickets, wagers, prizes or links to a seller.
 - Before each draw a server locks one line from a learning model and one random line, so the app can show openly whether the model does better than chance.
 - "Experimental predictions" are statistical research records registered before each draw and scored afterwards. They are always labelled as experimental, look different from winning numbers, and the prediction pages state that no method has been shown to beat random selection (1 in 10,295,472 for any line).
-- The app does not sell lottery tickets, accept payments, link to betting, or offer real-money or simulated gambling.
-- All features are available without an account. Pull down on any screen to refresh.
+- The app does not sell lottery tickets, take bets, link to betting, or offer real-money or simulated gambling.
+- Everything works without an account. The only paid items are the four Pro tools. Pull down on any screen to refresh.
 Contact: albeen.aloracore@gmail.com
 
-## What's New in 1.2.0 (EN)
-• Smart Lines: spread your numbers better over 5 to 50 lines, with the real chance, cost and average loss
-• Save lines for the next draw: the app checks them when the result arrives
-• 708-draw test: see what a learning model predicted for any past draw, and why it missed
-• A new experimental line is now locked automatically before every draw and compared with a random one
-• The live record keeps every scored draw
+## What's New in 1.3.0 (EN)
+• New: Loto Intelligence Pro, one payment. No ads, check your own tickets, keep a money record, and get a draw-night alert
+• Results, predictions, Smart Lines and saved lines stay free
 
-## What's New in 1.2.0 (JA)
-・賢い買い方：数字を分散した5〜50口の組み合わせを、正確な確率・費用・平均の損失とともに表示
-・組み合わせの保存：次回用に保存すると、結果の反映後に自動で照合します
-・708回の検証：過去のどの回でも、学習モデルの予測と外れた理由を確認できます
-・毎回の抽せん前に実験的な予測1本を自動で登録し、ランダムな1本と比較します
-・採点した回の記録をすべて残すようにしました
+## What's New in 1.3.0 (JA)
+・新登場：Loto Intelligence Pro（1回の支払い）。広告なし、自分のくじの照合、お金の記録、抽せん日のお知らせ
+・抽せん結果、予測、賢い買い方、組み合わせの保存は、これからも無料です
+
+## In-app purchase
+Type: Non-Consumable · Product ID: com.aloracore.lotointelligence.pro · Reference name: Loto Intelligence Pro · Price: ¥500 · Family Sharing: off
+Display name (EN): Loto Intelligence Pro
+Description (EN): No ads, ticket checks and a money record
+Display name (JA): Loto Intelligence Pro
+Description (JA): 広告なし・くじの照合・お金の記録・お知らせ
+Review screenshot: the Pro page from TestFlight, with the price showing
+Review notes: Open the About tab, tap "See Pro". Pro adds four tools: no ads, checking tickets the person types in, a record of money spent and won, and a local reminder on draw nights. It does not sell tickets, unlock predictions or improve the chance of winning; the page says so.

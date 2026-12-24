@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { useData } from '../data/store';
 import { useLang } from '../i18n';
-import { check, removeLines, SavedSet, useSaved } from '../saved';
+import { usePro } from '../pro/store';
+import { addTicket, check, removeLines, sameLines, SavedSet, useSaved, useTickets } from '../saved';
 import { LINE_PRICE } from '../smart';
 import { C, mono } from '../theme';
 import { Balls, Button, Card, H2, More, P, Row, Tag } from './ui';
@@ -30,6 +31,8 @@ export function SavedLines() {
 function SavedCard({ set }: { set: SavedSet }) {
   const { data } = useData();
   const { t } = useLang();
+  const { pro } = usePro();
+  const bought = useTickets(data).some((s) => s.draw === set.draw && sameLines(s.lines, set.lines));
   const [sure, setSure] = useState(false);
   const done = check(set, data);
   const lines = done?.lines ?? set.lines.map((line, i) => ({ no: i + 1, line, matches: 0, tier: 0 }));
@@ -62,6 +65,7 @@ function SavedCard({ set }: { set: SavedSet }) {
             ) : null}
           </View>
         )} />
+      {pro ? <Button label={bought ? t('In your tickets', 'くじに追加済み') : t('I bought these', 'これを購入した')} disabled={bought} onPress={() => addTicket(set.draw, set.lines)} /> : null}
       <Button label={sure ? t('Tap again to delete', 'もう一度押すと削除') : t('Delete', '削除')} onPress={() => (sure ? removeLines(set.id) : setSure(true))} />
     </Card>
   );

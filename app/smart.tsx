@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
+import { ProCard } from '../src/components/ProCard';
 import { SavedLines } from '../src/components/SavedLines';
 import { Balls, Button, Card, Chip, H2, Meta, More, P, Row, Screen, Tag } from '../src/components/ui';
 import { useData } from '../src/data/store';
@@ -94,6 +95,7 @@ export default function SmartLines() {
       </P>
 
       <SavedLines />
+      <ProCard />
 
       <H2>{t('Which numbers people pick', '数字の人気')}</H2>
       <P muted>

@@ -9,6 +9,8 @@ Expo (SDK 58) app showing LOTO 7 official results, experimental predictions, the
 - Smart Lines (`app/smart.tsx`) are not predictions: they spread numbers across lines and prefer numbers fewer people pick. They are made on the phone (5, 10, 20 or 50 lines), can be saved for the next draw and checked against its result (`src/saved.ts`, kept only on the phone), never scored as forecasts, and always shown with their cost and average loss. Data: `scripts/build_smart_lines.py`.
 - No ticket sales, payments or accounts. One Google AdMob banner per screen (labelled "AD"); Apple's tracking prompt decides personalised vs non-personalised ads. IDs in `src/ads/config.ts`.
 
+- Loto Intelligence Pro (`app/pro.tsx`, `src/pro/`) is one optional purchase: no ads, ticket checks, a money record and a local draw-night reminder. Apple's own record decides who has it (`src/pro/iap.ts`). Predictions are never paid. Purchases and reminders need a real build, not Expo Go.
+
 ## Run it on your iPhone (free)
 1. `npm install`
 2. `npx expo start` on your computer, then scan the QR code with the **Expo Go** app (same Wi-Fi).
