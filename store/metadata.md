@@ -1,4 +1,4 @@
-# App Store listing — Loto Intelligence 1.1.0
+# App Store listing — Loto Intelligence 1.2.0
 
 Name: Loto Intelligence
 Subtitle (EN): LOTO 7 results & research
@@ -96,14 +96,16 @@ Loto Intelligence is an information and research app about Japan's LOTO 7 lotter
 - All features are available without an account. Pull down on any screen to refresh.
 Contact: albeen.aloracore@gmail.com
 
-## What's New in 1.1.0 (EN)
-• Smart Lines: spread your numbers better, with the real chance, cost and average loss
+## What's New in 1.2.0 (EN)
+• Smart Lines: spread your numbers better over 5 to 50 lines, with the real chance, cost and average loss
+• Save lines for the next draw: the app checks them when the result arrives
 • 708-draw test: see what a learning model predicted for any past draw, and why it missed
 • A new experimental line is now locked automatically before every draw and compared with a random one
 • The live record keeps every scored draw
 
-## What's New in 1.1.0 (JA)
-・賢い買い方：数字を分散した組み合わせを、正確な確率・費用・平均の損失とともに表示
+## What's New in 1.2.0 (JA)
+・賢い買い方：数字を分散した5〜50口の組み合わせを、正確な確率・費用・平均の損失とともに表示
+・組み合わせの保存：次回用に保存すると、結果の反映後に自動で照合します
 ・708回の検証：過去のどの回でも、学習モデルの予測と外れた理由を確認できます
 ・毎回の抽せん前に実験的な予測1本を自動で登録し、ランダムな1本と比較します
 ・採点した回の記録をすべて残すようにしました

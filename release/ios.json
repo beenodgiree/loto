@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "note": "Change this file on main to build and upload a new iPhone version to TestFlight.",
-  "request": "2026-12-24 Smart Lines, 708-draw test, automatic forecasts, live record fix"
+  "request": "2026-12-24 Smart Lines up to 50 lines, saved lines checked after each draw, 708-draw test, automatic forecasts, live record fix"
 }
