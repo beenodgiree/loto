@@ -15,6 +15,9 @@ Age rating: no gambling, no simulated gambling, no contests; no other sensitive 
 ## Promotional text (EN)
 Official LOTO 7 results, cross-checked from two public sources, with an honest research record of experimental predictions. No tickets sold.
 
+## Promotional text (JA)
+2つの公開情報源で照合したロト7の抽せん結果と、実験的な予測の正直な研究記録。宝くじの販売は行いません。
+
 ## Keywords (EN)
 loto7,lottery,results,japan,statistics,numbers,draw,analysis,research,odds
 
@@ -22,7 +25,7 @@ loto7,lottery,results,japan,statistics,numbers,draw,analysis,research,odds
 Loto Intelligence is a research app for Japan's LOTO 7.
 
 OFFICIAL RESULTS
-• Every LOTO 7 draw since the first, with bonus numbers and prize amounts
+• Every LOTO 7 draw since the first, with bonus numbers, and prize amounts for the latest draw
 • New results are added automatically, only when two independent public sources show exactly the same numbers
 • Search the archive by draw number, date, year or number
 • See how often each number 1–37 has been drawn
@@ -54,7 +57,7 @@ Loto Intelligence is for research and entertainment. It does not sell tickets, t
 Loto Intelligenceは、ロト7の研究アプリです。
 
 公式結果
-・第1回からのすべての当せん番号、ボーナス数字、当せん金
+・第1回からのすべての当せん番号とボーナス数字、最新回の当せん金
 ・新しい結果は、2つの独立した公開情報源が完全に一致した場合のみ自動で追加
 ・回・日付・年・数字で過去の結果を検索
 ・1〜37の各数字の出現回数
@@ -83,7 +86,7 @@ Loto Intelligenceは、ロト7の研究アプリです。
 本アプリは研究と娯楽のためのものです。宝くじの販売、支払いの受け付け、結果の保証は行わず、宝くじの運営元とは関係ありません。節度を持ってお楽しみください。
 
 ## Keywords (JA)
-ロト7,宝くじ,当せん番号,結果,抽せん,統計,予測,分析,数字,ロト
+ロト7,宝くじ,当せん番号,抽せん結果,ロトセブン,数字選択,確率計算
 
 ## Notes for App Review
 Loto Intelligence is an information and research app about Japan's LOTO 7 lottery. It has no login and no purchases. It shows a small banner ad from Google AdMob at the bottom of each screen, labelled "AD"; the App Tracking Transparency prompt appears shortly after launch, and only non-personalised ads are requested if tracking is not allowed.
@@ -91,7 +94,7 @@ Loto Intelligence is an information and research app about Japan's LOTO 7 lotter
 - It shows official public draw results. A cloud job adds a new draw only when two independent public sources (takarakuji-loto7.jp and kujidata.jp) publish exactly the same numbers.
 - "Smart Lines" suggests how to spread numbers over several lines. It is labelled "Not a prediction", opens with "You will usually lose money", and shows the cost, the exact chance and the average return. People can save lines on the phone and see how many numbers matched after the draw. The app cannot buy, sell or place anything: there are no tickets, payments, wagers, prizes or links to a seller.
 - Before each draw a server locks one line from a learning model and one random line, so the app can show openly whether the model does better than chance.
-- "Experimental predictions" are statistical research records registered before each draw and scored afterwards. They are always labelled as experimental, look different from winning numbers, and every screen states that no method beats random selection (1 in 10,295,472).
+- "Experimental predictions" are statistical research records registered before each draw and scored afterwards. They are always labelled as experimental, look different from winning numbers, and the prediction pages state that no method has been shown to beat random selection (1 in 10,295,472 for any line).
 - The app does not sell lottery tickets, accept payments, link to betting, or offer real-money or simulated gambling.
 - All features are available without an account. Pull down on any screen to refresh.
 Contact: albeen.aloracore@gmail.com
