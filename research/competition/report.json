@@ -1,0 +1,28 @@
+{
+  "baseline_random": 1.324324,
+  "target": 4.0,
+  "n_candidates_tested": 5000,
+  "candidates_beating_baseline_on_val": 2120,
+  "best_config": {
+    "weights": {
+      "freq_200": 0.471,
+      "freq_50": 0.24,
+      "freq_30": -0.265,
+      "freq_20": -1.136,
+      "decay_98": -0.878,
+      "decay_99": 1.001
+    },
+    "validation_mean_hits": 1.5933
+  },
+  "held_out_eval": {
+    "draws": "501-707",
+    "n": 207,
+    "mean_hits": 1.2947,
+    "random_control_mean": 1.3236,
+    "four_or_more_rate": 0.0193,
+    "t_vs_baseline": -0.448,
+    "p_vs_baseline": 0.655
+  },
+  "elapsed_s": 0.9,
+  "verdict": "No method beat random. Best held-out score 1.2947 vs random 1.324. The 4/7 target is NOT achievable \u2014 LOTO 7 is an independent random draw."
+}
