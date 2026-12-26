@@ -1,0 +1,8 @@
+# Pinned to the versions the engine was built and tested with.
+# CPU-only, light on memory. No heavyweight AI frameworks are needed:
+# on a random draw they confirm the same result as these.
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+scikit-learn==1.9.1
+statsmodels==0.15.0
